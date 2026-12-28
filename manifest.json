@@ -1,0 +1,12 @@
+{
+  "name": "لوحة المالك المركزي | Future Owner Console",
+  "short_name": "المالك المركزي",
+  "description": "بوابة القيادة والتحكم المركزية لمنظومة المستقبل",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f2f5",
+  "theme_color": "#1877f2",
+  "dir": "rtl",
+  "lang": "ar"
+}
