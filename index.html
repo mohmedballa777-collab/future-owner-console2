@@ -314,8 +314,8 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    const DEFAULT_WORKER_URL = 'https://idara-owner-console.mohmedballa777.workers.dev';
-    const STORAGE_KEY = 'future_owner_console_clean_v3';
+    const DEFAULT_WORKER_URL = 'https://future-owner-api2.mohmedballa777.workers.dev';
+    const STORAGE_KEY = 'future_owner_console_permanent';
 
     const THEMES = [
       { id: 'facebook-blue',   name: 'الأزرق التقني (فيسبوك)', swatches: ['#1877f2', '#4fa3ff', '#f0f2f5'] },
@@ -385,7 +385,13 @@
       return getCleanState();
     }
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        if (typeof toast === 'function') {
+          toast('امتلأت ذاكرة التخزين المحلية — استخدم أيقونات أصغر أو اربط التطبيقات بقاعدة D1.', 'danger');
+        }
+      }
     }
 
     // =====================================================================
@@ -808,13 +814,18 @@
       const app = state.apps.find(a => a.id === id); if (!app) return;
       app.status = app.status === 'active' ? 'paused' : 'active';
       addLog('المالك', `${app.status === 'active' ? 'تشغيل' : 'إيقاف'} ${app.name}`, app.id, 'info');
-      render();
+      syncWrite('/api/apps', 'POST', app);
+      saveState(); render();
     }
 
     function deleteApp(id) {
       const app = state.apps.find(a => a.id === id); if (!app) return;
       state.apps = state.apps.filter(a => a.id !== id);
       addLog('المالك', `حذف تطبيق ${app.name}`, id, 'danger');
+      try {
+        const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        fetch(`${apiBase}/api/apps?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+      } catch (err) {}
       saveState(); toast('تم حذف التطبيق'); navigate('apps', null, true);
     }
 
@@ -855,9 +866,28 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        pendingAppIconData = reader.result;
-        const box = document.getElementById('new-app-icon-preview');
-        if (box) box.innerHTML = `<img src="${pendingAppIconData}" class="w-full h-full object-cover rounded-xl" />`;
+        const img = new Image();
+        img.onload = () => {
+          const maxSize = 128;
+          const canvas = document.createElement('canvas');
+          canvas.width = maxSize;
+          canvas.height = maxSize;
+          const ctx = canvas.getContext('2d');
+          const scale = Math.max(maxSize / img.width, maxSize / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, (maxSize - w) / 2, (maxSize - h) / 2, w, h);
+          try {
+            pendingAppIconData = canvas.toDataURL('image/webp', 0.78);
+            if (!pendingAppIconData.startsWith('data:image/webp')) {
+              pendingAppIconData = canvas.toDataURL('image/jpeg', 0.78);
+            }
+          } catch (err) {
+            pendingAppIconData = canvas.toDataURL('image/jpeg', 0.75);
+          }
+          const box = document.getElementById('new-app-icon-preview');
+          if (box) box.innerHTML = `<img src="${pendingAppIconData}" class="w-full h-full object-cover rounded-xl" />`;
+        };
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
@@ -880,8 +910,16 @@
       const iconUrlInput = document.getElementById('new-app-icon-url').value.trim();
       const iconUrl = pendingAppIconData || iconUrlInput || '';
 
-      state.apps.push({ id, name, category: cat, version: ver, status: 'active', url, iconUrl, iconEmoji: emoji, users: 0, opsToday: 0 });
+      const newApp = { id, name, category: cat, version: ver, status: 'active', url, iconUrl, iconEmoji: emoji, users: 0, opsToday: 0 };
+      state.apps.push(newApp);
       addLog('المالك', `إضافة تطبيق: ${name}`, id, 'success');
+      // Try saving to Cloudflare D1 immediately as well
+      try {
+        const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+        fetch(`${apiBase}/api/apps`, { method: 'POST', headers, body: JSON.stringify(newApp) }).catch(() => {});
+      } catch (err) {}
       pendingAppIconData = '';
       closeOverlayWithHistory('modal');
       toast(`تم إضافة "${name}" بأيقونته بنجاح`);
@@ -982,6 +1020,7 @@
 
     function deleteNews(id) {
       state.news = state.news.filter(n => n.id !== id);
+      syncWrite('/api/broadcast?id=' + encodeURIComponent(id), 'DELETE', null);
       saveState(); render();
     }
 
@@ -1014,7 +1053,8 @@
       const ag = state.agents.find(a => a.id === id); if (!ag) return;
       ag.status = ag.status === 'stopped' ? 'active' : 'stopped';
       addLog('المالك', `${ag.status === 'stopped' ? 'إيقاف' : 'تفعيل'} ${ag.name}`, 'الوكلاء', ag.status === 'stopped' ? 'danger' : 'success');
-      render();
+      syncWrite('/api/agents', 'POST', ag);
+      saveState(); render();
     }
 
     function openAddAgentModal() {
@@ -1032,9 +1072,11 @@
       e.preventDefault();
       const name = document.getElementById('new-ag-name').value.trim();
       const role = document.getElementById('new-ag-role').value.trim();
-      state.agents.push({ id: 'ag-' + Date.now(), name, role, status: 'active' });
+      const newAg = { id: 'ag-' + Date.now(), name, role, status: 'active' };
+      state.agents.push(newAg);
       addLog('المالك', `إضافة وكيل: ${name}`, 'الوكلاء', 'success');
-      closeOverlayWithHistory('modal'); render();
+      syncWrite('/api/agents', 'POST', newAg);
+      saveState(); closeOverlayWithHistory('modal'); render();
     }
 
     // =====================================================================
@@ -1281,8 +1323,55 @@
       try { if (history.state && history.state.overlay === type) history.back(); } catch (e) {}
     }
 
+    async function syncWrite(path, method, bodyObj) {
+      try {
+        const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+        const opts = { method, headers };
+        if (bodyObj !== null && bodyObj !== undefined) opts.body = JSON.stringify(bodyObj);
+        const res = await fetch(`${apiBase}${path}`, opts);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+      } catch (e) {
+        toast('تنبيه: تم الحفظ محلياً فقط، تعذرت المزامنة مع Cloudflare D1.', 'warn');
+      }
+    }
+
+    // Silent auto-sync from Cloudflare D1 on every app launch
+    async function autoSyncOnBoot() {
+      if (!location.protocol.startsWith('http')) return;
+      const db = getActiveDb();
+      const url = (state.apiUrl || db.endpoint || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+      try {
+        const headers = { 'Accept': 'application/json' };
+        if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+        const res = await fetch(`${url}/api/bootstrap`, { method: 'GET', headers });
+        if (!res.ok) return;
+        const data = await res.json();
+        db.status = 'connected';
+        state.dbActivated = true;
+        if (typeof data.usedMb === 'number') db.usedMb = data.usedMb;
+        if (typeof data.tablesCount === 'number') db.tablesCount = data.tablesCount;
+        if (typeof data.rowsCount === 'number') db.rowsCount = data.rowsCount;
+        if (Array.isArray(data.apps)) state.apps = data.apps;
+        if (Array.isArray(data.news)) state.news = data.news;
+        if (Array.isArray(data.agents)) state.agents = data.agents;
+        if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
+        state.lastSync = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        saveState(); render();
+      } catch (e) {}
+    }
+
     try { history.replaceState({ view: 'home', appId: null, overlay: null }, '', '#home'); } catch (e) {}
+    // Guarantee default Worker URL is migrated off the old dead URL if still stored
+    if (!state.apiUrl || state.apiUrl.includes('idara-owner-console')) {
+      state.apiUrl = DEFAULT_WORKER_URL;
+      const mainDb = getActiveDb();
+      if (mainDb && mainDb.endpoint.includes('idara-owner-console')) mainDb.endpoint = DEFAULT_WORKER_URL;
+      saveState();
+    }
     applyPrefs(); render();
+    autoSyncOnBoot();
   </script>
 </body>
 </html>

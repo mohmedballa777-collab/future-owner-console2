@@ -1,4 +1,4 @@
-const CACHE_NAME = 'future-owner-console-v3';
+const CACHE_NAME = 'future-owner-console-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -15,6 +15,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.url.includes('/api/')) return; // NEVER cache API responses!
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request).then((r) => r || caches.match('./index.html')))
   );
