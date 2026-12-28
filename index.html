@@ -12,7 +12,6 @@
   <style>
     /* =====================================================================
        THEME ENGINE — Default: Facebook Tech Blue + Crisp White
-       All UI colors, glows, logo, and 3D icons react dynamically!
        ===================================================================== */
     :root, [data-theme="facebook-blue"] {
       --bg-page: #f0f2f5;
@@ -28,7 +27,6 @@
       --primary-light: #4fa3ff;
       --primary-dark: #0c56b8;
       --accent: #00b2ff;
-      --accent-2: #1877f2;
       --glow: rgba(24, 119, 242, 0.28);
       --card-shadow: 0 8px 22px -10px rgba(24, 119, 242, 0.22), 0 1px 4px rgba(0, 0, 0, 0.05);
       --card-hover: 0 14px 30px -10px rgba(24, 119, 242, 0.34);
@@ -40,276 +38,152 @@
     }
 
     [data-theme="tech-emerald"] {
-      --bg-page: #f0f9f5;
-      --bg-surface: #ffffff;
-      --bg-surface-2: #e6f5ee;
-      --bg-header: rgba(255, 255, 255, 0.94);
-      --bg-footer: rgba(255, 255, 255, 0.96);
-      --text-main: #062b1f;
-      --text-muted: #4b6b60;
-      --border-soft: rgba(5, 150, 105, 0.18);
-      --border-strong: rgba(5, 150, 105, 0.40);
-      --primary: #059669;
-      --primary-light: #34d399;
-      --primary-dark: #065f46;
-      --accent: #0d9488;
-      --accent-2: #10b981;
-      --glow: rgba(16, 185, 129, 0.28);
-      --card-shadow: 0 8px 22px -10px rgba(5, 150, 105, 0.22), 0 2px 6px rgba(0, 0, 0, 0.04);
-      --card-hover: 0 14px 30px -10px rgba(5, 150, 105, 0.34);
-      --badge-bg: rgba(16, 185, 129, 0.12);
-      --badge-text: #047857;
-      --danger: #dc2626;
-      --warn: #d97706;
-      --info: #0284c7;
+      --bg-page: #f0f9f5; --bg-surface: #ffffff; --bg-surface-2: #e6f5ee;
+      --bg-header: rgba(255,255,255,0.94); --bg-footer: rgba(255,255,255,0.96);
+      --text-main: #062b1f; --text-muted: #4b6b60;
+      --border-soft: rgba(5,150,105,0.18); --border-strong: rgba(5,150,105,0.40);
+      --primary: #059669; --primary-light: #34d399; --primary-dark: #065f46; --accent: #0d9488;
+      --glow: rgba(16,185,129,0.28);
+      --card-shadow: 0 8px 22px -10px rgba(5,150,105,0.22); --card-hover: 0 14px 30px -10px rgba(5,150,105,0.34);
+      --badge-bg: rgba(16,185,129,0.12); --badge-text: #047857;
+      --danger: #dc2626; --warn: #d97706; --info: #0284c7;
     }
 
     [data-theme="royal-navy-gold"] {
-      --bg-page: #070d1b;
-      --bg-surface: #0f1b33;
-      --bg-surface-2: #162544;
-      --bg-header: rgba(11, 20, 38, 0.94);
-      --bg-footer: rgba(11, 20, 38, 0.96);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-soft: rgba(212, 175, 55, 0.22);
-      --border-strong: rgba(212, 175, 55, 0.50);
-      --primary: #d4af37;
-      --primary-light: #f6dc7a;
-      --primary-dark: #997414;
-      --accent: #38bdf8;
-      --accent-2: #f59e0b;
-      --glow: rgba(212, 175, 55, 0.32);
-      --card-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(246, 220, 122, 0.14);
-      --card-hover: 0 16px 34px -10px rgba(212, 175, 55, 0.28);
-      --badge-bg: rgba(212, 175, 55, 0.16);
-      --badge-text: #f6dc7a;
-      --danger: #f43f5e;
-      --warn: #fbbf24;
-      --info: #38bdf8;
+      --bg-page: #070d1b; --bg-surface: #0f1b33; --bg-surface-2: #162544;
+      --bg-header: rgba(11,20,38,0.94); --bg-footer: rgba(11,20,38,0.96);
+      --text-main: #f8fafc; --text-muted: #94a3b8;
+      --border-soft: rgba(212,175,55,0.22); --border-strong: rgba(212,175,55,0.50);
+      --primary: #d4af37; --primary-light: #f6dc7a; --primary-dark: #997414; --accent: #38bdf8;
+      --glow: rgba(212,175,55,0.32);
+      --card-shadow: 0 12px 26px -10px rgba(0,0,0,0.55); --card-hover: 0 16px 34px -10px rgba(212,175,55,0.28);
+      --badge-bg: rgba(212,175,55,0.16); --badge-text: #f6dc7a;
+      --danger: #f43f5e; --warn: #fbbf24; --info: #38bdf8;
     }
 
     [data-theme="obsidian-cyan"] {
-      --bg-page: #060a12;
-      --bg-surface: #0e1624;
-      --bg-surface-2: #152236;
-      --bg-header: rgba(9, 14, 24, 0.94);
-      --bg-footer: rgba(9, 14, 24, 0.96);
-      --text-main: #ecfeff;
-      --text-muted: #94a3b8;
-      --border-soft: rgba(6, 182, 212, 0.22);
-      --border-strong: rgba(34, 211, 238, 0.50);
-      --primary: #06b6d4;
-      --primary-light: #67e8f9;
-      --primary-dark: #0e7490;
-      --accent: #3b82f6;
-      --accent-2: #2dd4bf;
-      --glow: rgba(6, 182, 212, 0.35);
-      --card-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(103, 232, 249, 0.12);
-      --card-hover: 0 16px 34px -10px rgba(6, 182, 212, 0.35);
-      --badge-bg: rgba(6, 182, 212, 0.16);
-      --badge-text: #67e8f9;
-      --danger: #fb7185;
-      --warn: #fbbf24;
-      --info: #38bdf8;
+      --bg-page: #060a12; --bg-surface: #0e1624; --bg-surface-2: #152236;
+      --bg-header: rgba(9,14,24,0.94); --bg-footer: rgba(9,14,24,0.96);
+      --text-main: #ecfeff; --text-muted: #94a3b8;
+      --border-soft: rgba(6,182,212,0.22); --border-strong: rgba(34,211,238,0.50);
+      --primary: #06b6d4; --primary-light: #67e8f9; --primary-dark: #0e7490; --accent: #3b82f6;
+      --glow: rgba(6,182,212,0.35);
+      --card-shadow: 0 12px 26px -10px rgba(0,0,0,0.6); --card-hover: 0 16px 34px -10px rgba(6,182,212,0.35);
+      --badge-bg: rgba(6,182,212,0.16); --badge-text: #67e8f9;
+      --danger: #fb7185; --warn: #fbbf24; --info: #38bdf8;
     }
 
     [data-theme="quantum-violet"] {
-      --bg-page: #f5f2ff;
-      --bg-surface: #ffffff;
-      --bg-surface-2: #ede7fe;
-      --bg-header: rgba(255, 255, 255, 0.94);
-      --bg-footer: rgba(255, 255, 255, 0.96);
-      --text-main: #1e1038;
-      --text-muted: #625082;
-      --border-soft: rgba(124, 58, 237, 0.18);
-      --border-strong: rgba(124, 58, 237, 0.42);
-      --primary: #7c3aed;
-      --primary-light: #c084fc;
-      --primary-dark: #5b21b6;
-      --accent: #db2777;
-      --accent-2: #8b5cf6;
-      --glow: rgba(124, 58, 237, 0.28);
-      --card-shadow: 0 8px 22px -10px rgba(124, 58, 237, 0.22);
-      --card-hover: 0 14px 30px -10px rgba(124, 58, 237, 0.34);
-      --badge-bg: rgba(124, 58, 237, 0.12);
-      --badge-text: #6d28d9;
-      --danger: #e11d48;
-      --warn: #d97706;
-      --info: #2563eb;
+      --bg-page: #f5f2ff; --bg-surface: #ffffff; --bg-surface-2: #ede7fe;
+      --bg-header: rgba(255,255,255,0.94); --bg-footer: rgba(255,255,255,0.96);
+      --text-main: #1e1038; --text-muted: #625082;
+      --border-soft: rgba(124,58,237,0.18); --border-strong: rgba(124,58,237,0.42);
+      --primary: #7c3aed; --primary-light: #c084fc; --primary-dark: #5b21b6; --accent: #db2777;
+      --glow: rgba(124,58,237,0.28);
+      --card-shadow: 0 8px 22px -10px rgba(124,58,237,0.22); --card-hover: 0 14px 30px -10px rgba(124,58,237,0.34);
+      --badge-bg: rgba(124,58,237,0.12); --badge-text: #6d28d9;
+      --danger: #e11d48; --warn: #d97706; --info: #2563eb;
     }
 
     [data-theme="amber-bronze"] {
-      --bg-page: #fdf8f0;
-      --bg-surface: #ffffff;
-      --bg-surface-2: #f8ecd9;
-      --bg-header: rgba(255, 252, 246, 0.94);
-      --bg-footer: rgba(255, 252, 246, 0.96);
-      --text-main: #2d1b06;
-      --text-muted: #785a38;
-      --border-soft: rgba(217, 119, 6, 0.22);
-      --border-strong: rgba(217, 119, 6, 0.45);
-      --primary: #d97706;
-      --primary-light: #fbbf24;
-      --primary-dark: #92400e;
-      --accent: #ea580c;
-      --accent-2: #f59e0b;
-      --glow: rgba(217, 119, 6, 0.26);
-      --card-shadow: 0 8px 22px -10px rgba(217, 119, 6, 0.20);
-      --card-hover: 0 14px 30px -10px rgba(217, 119, 6, 0.32);
-      --badge-bg: rgba(217, 119, 6, 0.14);
-      --badge-text: #b45309;
-      --danger: #dc2626;
-      --warn: #d97706;
-      --info: #0284c7;
+      --bg-page: #fdf8f0; --bg-surface: #ffffff; --bg-surface-2: #f8ecd9;
+      --bg-header: rgba(255,252,246,0.94); --bg-footer: rgba(255,252,246,0.96);
+      --text-main: #2d1b06; --text-muted: #785a38;
+      --border-soft: rgba(217,119,6,0.22); --border-strong: rgba(217,119,6,0.45);
+      --primary: #d97706; --primary-light: #fbbf24; --primary-dark: #92400e; --accent: #ea580c;
+      --glow: rgba(217,119,6,0.26);
+      --card-shadow: 0 8px 22px -10px rgba(217,119,6,0.20); --card-hover: 0 14px 30px -10px rgba(217,119,6,0.32);
+      --badge-bg: rgba(217,119,6,0.14); --badge-text: #b45309;
+      --danger: #dc2626; --warn: #d97706; --info: #0284c7;
     }
 
     [data-theme="crimson-ruby"] {
-      --bg-page: #13080e;
-      --bg-surface: #200e17;
-      --bg-surface-2: #2d1421;
-      --bg-header: rgba(22, 9, 15, 0.94);
-      --bg-footer: rgba(22, 9, 15, 0.96);
-      --text-main: #fff1f2;
-      --text-muted: #cba2b2;
-      --border-soft: rgba(225, 29, 72, 0.26);
-      --border-strong: rgba(251, 113, 133, 0.50);
-      --primary: #e11d48;
-      --primary-light: #fb7185;
-      --primary-dark: #9f1239;
-      --accent: #f97316;
-      --accent-2: #ec4899;
-      --glow: rgba(225, 29, 72, 0.36);
-      --card-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(251, 113, 133, 0.14);
-      --card-hover: 0 16px 34px -10px rgba(225, 29, 72, 0.34);
-      --badge-bg: rgba(225, 29, 72, 0.18);
-      --badge-text: #fda4af;
-      --danger: #fb7185;
-      --warn: #fbbf24;
-      --info: #38bdf8;
+      --bg-page: #13080e; --bg-surface: #200e17; --bg-surface-2: #2d1421;
+      --bg-header: rgba(22,9,15,0.94); --bg-footer: rgba(22,9,15,0.96);
+      --text-main: #fff1f2; --text-muted: #cba2b2;
+      --border-soft: rgba(225,29,72,0.26); --border-strong: rgba(251,113,133,0.50);
+      --primary: #e11d48; --primary-light: #fb7185; --primary-dark: #9f1239; --accent: #f97316;
+      --glow: rgba(225,29,72,0.36);
+      --card-shadow: 0 12px 26px -10px rgba(0,0,0,0.6); --card-hover: 0 16px 34px -10px rgba(225,29,72,0.34);
+      --badge-bg: rgba(225,29,72,0.18); --badge-text: #fda4af;
+      --danger: #fb7185; --warn: #fbbf24; --info: #38bdf8;
     }
 
     [data-theme="titanium-mint"] {
-      --bg-page: #0b1117;
-      --bg-surface: #131c26;
-      --bg-surface-2: #1c2836;
-      --bg-header: rgba(13, 20, 28, 0.94);
-      --bg-footer: rgba(13, 20, 28, 0.96);
-      --text-main: #f0fdfa;
-      --text-muted: #94a3b8;
-      --border-soft: rgba(45, 212, 191, 0.22);
-      --border-strong: rgba(45, 212, 191, 0.48);
-      --primary: #14b8a6;
-      --primary-light: #5eead4;
-      --primary-dark: #0f766e;
-      --accent: #64748b;
-      --accent-2: #2dd4bf;
-      --glow: rgba(45, 212, 191, 0.30);
-      --card-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(94, 234, 212, 0.12);
-      --card-hover: 0 16px 34px -10px rgba(45, 212, 191, 0.30);
-      --badge-bg: rgba(20, 184, 166, 0.16);
-      --badge-text: #5eead4;
-      --danger: #fb7185;
-      --warn: #fbbf24;
-      --info: #38bdf8;
+      --bg-page: #0b1117; --bg-surface: #131c26; --bg-surface-2: #1c2836;
+      --bg-header: rgba(13,20,28,0.94); --bg-footer: rgba(13,20,28,0.96);
+      --text-main: #f0fdfa; --text-muted: #94a3b8;
+      --border-soft: rgba(45,212,191,0.22); --border-strong: rgba(45,212,191,0.48);
+      --primary: #14b8a6; --primary-light: #5eead4; --primary-dark: #0f766e; --accent: #64748b;
+      --glow: rgba(45,212,191,0.30);
+      --card-shadow: 0 12px 26px -10px rgba(0,0,0,0.58); --card-hover: 0 16px 34px -10px rgba(45,212,191,0.30);
+      --badge-bg: rgba(20,184,166,0.16); --badge-text: #5eead4;
+      --danger: #fb7185; --warn: #fbbf24; --info: #38bdf8;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: var(--bg-page);
-      color: var(--text-main);
+      margin: 0; padding: 0; height: 100dvh; overflow: hidden;
+      background-color: var(--bg-page); color: var(--text-main);
       font-family: "Inter", "Segoe UI", Tahoma, Arial, sans-serif;
-      transition: background-color 0.32s ease, color 0.32s ease;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
     .surface-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
+      background: var(--bg-surface); border: 1px solid var(--border-soft);
       box-shadow: var(--card-shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.32s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.3s ease;
     }
-    .surface-card-interactive:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--card-hover);
-      border-color: var(--border-strong);
-    }
-    .surface-card-interactive:active {
-      transform: scale(0.975);
-    }
+    .surface-card-interactive:hover { transform: translateY(-2px); box-shadow: var(--card-hover); border-color: var(--border-strong); }
+    .surface-card-interactive:active { transform: scale(0.975); }
 
-    .glass-header {
-      background: var(--bg-header);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-soft);
-    }
-    .glass-footer {
-      background: var(--bg-footer);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-soft);
-    }
+    .glass-header { background: var(--bg-header); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-soft); }
+    .glass-footer { background: var(--bg-footer); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--border-soft); }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--primary-light), var(--primary), var(--primary-dark));
-      color: #ffffff;
-      box-shadow: 0 5px 14px -4px var(--glow);
-      transition: transform 0.15s ease, filter 0.15s ease;
+      color: #ffffff; box-shadow: 0 5px 14px -4px var(--glow); transition: transform 0.15s ease, filter 0.15s ease;
     }
     [data-theme="royal-navy-gold"] .btn-primary { color: #070d1b; font-weight: 800; }
     .btn-primary:hover { filter: brightness(1.06); }
     .btn-primary:active { transform: scale(0.97); }
 
-    .badge-theme {
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      border: 1px solid var(--border-soft);
-    }
+    .badge-theme { background: var(--badge-bg); color: var(--badge-text); border: 1px solid var(--border-soft); }
 
     .icon-3d-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; display: inline-flex; align-items: center; justify-content: center;
       border-radius: 1rem;
       background: linear-gradient(145deg, var(--bg-surface), var(--bg-surface-2));
       border: 1px solid var(--border-soft);
-      box-shadow:
-        0 8px 16px -6px var(--glow),
-        inset 0 2px 3px rgba(255, 255, 255, 0.55),
-        inset 0 -3px 5px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 8px 16px -6px var(--glow), inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -3px 5px rgba(0,0,0,0.06);
       transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
-    .surface-card-interactive:hover .icon-3d-wrap {
-      transform: translateY(-2px) scale(1.04);
-      box-shadow: 0 12px 20px -6px var(--glow), inset 0 2px 4px rgba(255, 255, 255, 0.65);
-    }
+    .surface-card-interactive:hover .icon-3d-wrap { transform: translateY(-2px) scale(1.04); }
 
-    @keyframes float3D {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2.5px); }
-    }
+    @keyframes float3D { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2.5px); } }
     .logo-float { animation: float3D 4s ease-in-out infinite; }
     body.reduce-motion .logo-float { animation: none !important; }
 
-    @keyframes viewIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .view-enter { animation: viewIn 0.22s ease-out; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .view-enter { animation: viewIn 0.2s ease-out; }
 
-    /* Accordion */
+    /* FIXED ACCORDION: Closes 100% flush to 0px height with ZERO residual gap! */
     .accordion-body {
       display: grid;
       grid-template-rows: 0fr;
-      transition: grid-template-rows 0.26s ease;
+      transition: grid-template-rows 0.24s ease, visibility 0.24s ease;
+      visibility: hidden;
     }
-    .accordion-item.open .accordion-body { grid-template-rows: 1fr; }
-    .accordion-inner { overflow: hidden; }
+    .accordion-item.open .accordion-body {
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+    .accordion-inner {
+      overflow: hidden;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+    }
     .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
     .accordion-chevron { transition: transform 0.22s ease; }
 
@@ -319,25 +193,12 @@
       transition: width 0.5s ease;
     }
 
-    .bg-orb {
-      position: fixed;
-      border-radius: 9999px;
-      filter: blur(75px);
-      opacity: 0.16;
-      pointer-events: none;
-      z-index: 0;
-    }
+    .bg-orb { position: fixed; border-radius: 9999px; filter: blur(75px); opacity: 0.16; pointer-events: none; z-index: 0; }
     .input-field {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border-soft);
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      background: var(--bg-surface-2); border: 1px solid var(--border-soft);
+      color: var(--text-main); outline: none; transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .input-field:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2.5px var(--glow);
-    }
+    .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 2.5px var(--glow); }
 
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -348,13 +209,9 @@
   <div class="bg-orb" style="width: 300px; height: 300px; top: -80px; right: -80px; background: var(--primary-light);"></div>
   <div class="bg-orb" style="width: 240px; height: 240px; bottom: 20px; left: -60px; background: var(--accent);"></div>
 
-  <!-- =================================================================
-       HEADER — New 3D Logo in Center + App Name underneath,
-                Sides: Home/Sync & Notifications Bell (NO theme icon!)
-       ================================================================= -->
+  <!-- HEADER -->
   <header class="glass-header shrink-0 z-40 px-3 sm:px-5 py-2">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <!-- Start side (Right in RTL): Home + Sync status -->
       <div class="flex items-center gap-1.5 min-w-[68px]">
         <button id="btn-home" onclick="navigate('home')" title="الرئيسية"
           class="p-2 rounded-xl border border-transparent hover:border-[var(--border-strong)] transition"
@@ -363,45 +220,29 @@
             <path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
           </svg>
         </button>
-        <button onclick="syncWithCloudflare()" title="مزامنة D1"
-          class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold badge-theme">
-          <span id="conn-dot" class="w-2 h-2 rounded-full" style="background: var(--primary);"></span>
-          <span id="conn-label">D1</span>
-        </button>
       </div>
 
-      <!-- Center: Brand-New 3D Shield-Sphere Crest Logo + App Name -->
+      <!-- Center: 3D Shield-Sphere Crest Logo + Name -->
       <button onclick="navigate('home')" class="flex flex-col items-center justify-center focus:outline-none">
         <div class="logo-float flex items-center justify-center">
           <svg class="w-10 h-10 sm:w-11 sm:h-11 drop-shadow-md" viewBox="0 0 80 80" fill="none">
             <defs>
               <linearGradient id="crestOuter" x1="12" y1="6" x2="68" y2="72" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--primary-light)"/>
-                <stop offset="50%" stop-color="var(--primary)"/>
-                <stop offset="100%" stop-color="var(--primary-dark)"/>
+                <stop offset="0%" stop-color="var(--primary-light)"/><stop offset="50%" stop-color="var(--primary)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
               </linearGradient>
               <linearGradient id="crestRibbon" x1="8" y1="54" x2="72" y2="26" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--accent)"/>
-                <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/>
-                <stop offset="100%" stop-color="var(--primary-light)"/>
+                <stop offset="0%" stop-color="var(--accent)"/><stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="100%" stop-color="var(--primary-light)"/>
               </linearGradient>
               <radialGradient id="crestSphere" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="35%" stop-color="var(--primary-light)"/>
-                <stop offset="85%" stop-color="var(--primary)"/>
-                <stop offset="100%" stop-color="var(--primary-dark)"/>
+                <stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="var(--primary-light)"/><stop offset="85%" stop-color="var(--primary)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
               </radialGradient>
             </defs>
-            <!-- 3D Faceted Sovereign Shield Halo -->
             <path d="M40 5 L68 17 V37 C68 56 54 68 40 74 C26 68 12 56 12 37 V17 Z" fill="url(#crestOuter)"/>
             <path d="M40 9 L64 19.5 V36.5 C64 53 52 63.5 40 69 Z" fill="#ffffff" fill-opacity="0.16"/>
             <path d="M40 9 L16 19.5 V36.5 C16 53 28 63.5 40 69 Z" fill="#000000" fill-opacity="0.08"/>
-            <!-- Inner glossy 3D Sphere -->
             <circle cx="40" cy="39" r="16" fill="url(#crestSphere)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.4"/>
-            <!-- Sweeping 3D Orbital Arc (Future Momentum) -->
             <path d="M18 45 C26 28, 54 22, 64 33" stroke="url(#crestRibbon)" stroke-width="4" stroke-linecap="round"/>
             <path d="M22 50 C33 58, 54 52, 60 39" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>
-            <!-- Center Sovereign Star Spark -->
             <path d="M40 28 L42.8 35.2 L50 38 L42.8 40.8 L40 48 L37.2 40.8 L30 38 L37.2 35.2 Z" fill="#ffffff"/>
           </svg>
         </div>
@@ -411,7 +252,7 @@
         </div>
       </button>
 
-      <!-- End side (Left in RTL): Notifications Bell ONLY (no theme button) -->
+      <!-- Bell Icon -->
       <div class="flex items-center justify-end gap-1.5 min-w-[68px]">
         <button onclick="toggleNotifications()" title="الإشعارات"
           class="relative p-2 rounded-xl border border-transparent hover:border-[var(--border-strong)] transition"
@@ -420,24 +261,17 @@
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
           </svg>
-          <span id="notif-badge" class="absolute -top-1 -left-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-bold text-white flex items-center justify-center shadow"
-            style="background: var(--danger);">3</span>
+          <span id="notif-badge" class="hidden absolute -top-1 -left-1 min-w-[17px] h-[17px] px-1 rounded-full text-[9.5px] font-bold text-white flex items-center justify-center shadow"
+            style="background: var(--danger);">0</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- =================================================================
-       MAIN AREA — Home fits strictly inside phone viewport (NO scroll!)
-                   Sub-pages scroll cleanly inside this container.
-       ================================================================= -->
-  <main id="app-main" class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-5 py-2 overflow-hidden flex flex-col">
-    <!-- Dynamic views injected here -->
-  </main>
+  <!-- MAIN -->
+  <main id="app-main" class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-5 py-2 overflow-hidden flex flex-col"></main>
 
-  <!-- =================================================================
-       FOOTER — Simple clean bar: Right "منظومة المستقبل" | Left "لوحة التحكم"
-       ================================================================= -->
+  <!-- FOOTER -->
   <footer class="glass-footer shrink-0 z-40 px-4 sm:px-6 py-2">
     <div class="max-w-5xl mx-auto flex items-center justify-between text-[11px] sm:text-xs font-extrabold">
       <div class="flex items-center gap-1.5" style="color: var(--primary);">
@@ -455,7 +289,7 @@
       <div class="p-4 flex items-center justify-between border-b" style="border-color: var(--border-soft);">
         <div>
           <h3 class="font-extrabold text-sm">مركز الإشعارات</h3>
-          <p class="text-[11px]" style="color: var(--text-muted);">تنبيهات المنظومة والأمان والوكلاء</p>
+          <p class="text-[11px]" style="color: var(--text-muted);">تنبيهات المنظومة الحقيقية</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="markAllNotificationsRead()" class="text-[10.5px] font-bold px-2.5 py-1 rounded-lg badge-theme">تحديد كمقروء</button>
@@ -476,31 +310,27 @@
   <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
 
   <script>
-    // =====================================================================
-    // REGISTER PWA SERVICE WORKER (silently skips if not supported)
-    // =====================================================================
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // =====================================================================
-    // DEFAULT CONFIG & STATE
-    // =====================================================================
     const DEFAULT_WORKER_URL = 'https://idara-owner-console.mohmedballa777.workers.dev';
-    const STORAGE_KEY = 'future_owner_console_state_v2';
+    const STORAGE_KEY = 'future_owner_console_clean_v3';
 
     const THEMES = [
-      { id: 'facebook-blue',   name: 'الأزرق التقني (فيسبوك)', sub: 'الافتراضي الرسمي', swatches: ['#1877f2', '#4fa3ff', '#f0f2f5'] },
-      { id: 'tech-emerald',    name: 'الأخضر التقني والأبيض',  sub: 'تقني مشرق',       swatches: ['#059669', '#34d399', '#f0f9f5'] },
-      { id: 'royal-navy-gold', name: 'الكحلي الملكي والذهبي',  sub: 'طابع القيادة',     swatches: ['#0f1b33', '#d4af37', '#f6dc7a'] },
-      { id: 'obsidian-cyan',   name: 'الأسود الفحمي والسيان',  sub: 'تقني داكن',        swatches: ['#090d16', '#06b6d4', '#67e8f9'] },
-      { id: 'quantum-violet',  name: 'البنفسجي الكمي',         sub: 'عصري ومشرق',       swatches: ['#7c3aed', '#c084fc', '#f5f2ff'] },
-      { id: 'amber-bronze',    name: 'العنبر النحاسي',         sub: 'دافئ وفخم',        swatches: ['#d97706', '#fbbf24', '#fdf8f0'] },
-      { id: 'crimson-ruby',    name: 'الياقوت القرمزي',        sub: 'داكن وجريء',       swatches: ['#200e17', '#e11d48', '#fb7185'] },
-      { id: 'titanium-mint',   name: 'التيتانيوم والنعناع',    sub: 'معدني متوازن',     swatches: ['#131c26', '#14b8a6', '#5eead4'] }
+      { id: 'facebook-blue',   name: 'الأزرق التقني (فيسبوك)', swatches: ['#1877f2', '#4fa3ff', '#f0f2f5'] },
+      { id: 'tech-emerald',    name: 'الأخضر التقني والأبيض',  swatches: ['#059669', '#34d399', '#f0f9f5'] },
+      { id: 'royal-navy-gold', name: 'الكحلي الملكي والذهبي',  swatches: ['#0f1b33', '#d4af37', '#f6dc7a'] },
+      { id: 'obsidian-cyan',   name: 'الأسود الفحمي والسيان',  swatches: ['#090d16', '#06b6d4', '#67e8f9'] },
+      { id: 'quantum-violet',  name: 'البنفسجي الكمي',         swatches: ['#7c3aed', '#c084fc', '#f5f2ff'] },
+      { id: 'amber-bronze',    name: 'العنبر النحاسي',         swatches: ['#d97706', '#fbbf24', '#fdf8f0'] },
+      { id: 'crimson-ruby',    name: 'الياقوت القرمزي',        swatches: ['#200e17', '#e11d48', '#fb7185'] },
+      { id: 'titanium-mint',   name: 'التيتانيوم والنعناع',    swatches: ['#131c26', '#14b8a6', '#5eead4'] }
     ];
 
-    function getInitialState() {
+    // ZERO DEMO DATA! Starts completely clean (all counts = 0).
+    // Only the Cloudflare D1 slot is pre-registered so you can activate & import from it immediately.
+    function getCleanState() {
       return {
         theme: 'facebook-blue',
         lang: 'ar',
@@ -510,315 +340,127 @@
         mfaEnabled: true,
         apiUrl: DEFAULT_WORKER_URL,
         apiToken: '',
-        connectionMode: 'demo',
-        lastSync: '2026-12-28 13:52',
         activeDbId: 'db-future-main',
+        dbActivated: false, // Becomes true once user activates/imports from the DB
+        lastSync: 'لم يتم الاستيراد بعد',
         databases: [
           {
             id: 'db-future-main',
-            name: 'قاعدة المستقبل الرئيسية',
+            name: 'قاعدة بيانات المستقبل',
             slug: 'future-central-d1',
             provider: 'Cloudflare D1',
             endpoint: DEFAULT_WORKER_URL,
             totalMb: 5120,
-            usedMb: 1480,
-            tablesCount: 24,
-            rowsCount: 186420,
-            status: 'connected',
-            lastBackup: '2026-12-28 09:00',
+            usedMb: 0,
+            tablesCount: 0,
+            rowsCount: 0,
+            status: 'idle',
+            lastBackup: '—',
             isDefault: true
-          },
-          {
-            id: 'db-future-backup',
-            name: 'القاعدة الاحتياطية',
-            slug: 'future-backup-d1',
-            provider: 'Cloudflare D1',
-            endpoint: DEFAULT_WORKER_URL + '/backup',
-            totalMb: 5120,
-            usedMb: 920,
-            tablesCount: 24,
-            rowsCount: 141200,
-            status: 'standby',
-            lastBackup: '2026-12-27 23:30',
-            isDefault: false
-          },
-          {
-            id: 'db-future-archive',
-            name: 'قاعدة الأرشيف',
-            slug: 'future-archive-r2',
-            provider: 'Cloudflare R2',
-            endpoint: DEFAULT_WORKER_URL + '/archive',
-            totalMb: 10240,
-            usedMb: 2150,
-            tablesCount: 12,
-            rowsCount: 540100,
-            status: 'standby',
-            lastBackup: '2026-12-26 22:00',
-            isDefault: false
           }
         ],
-        apps: [
-          {
-            id: 'app-idara', name: 'إدارة المستقبل', enName: 'Future Admin', category: 'إدارة', version: 'v3.4', status: 'active',
-            url: DEFAULT_WORKER_URL, db: 'future-central-d1', users: 54, opsToday: 420, uptime: '99.98%', accent: '#1877f2',
-            desc: 'النظام الإداري الرئيسي لمتابعة العمليات والقرارات اليومية.',
-            kpis: [{ label: 'الطلبات', value: '18' }, { label: 'المكتملة', value: '392' }, { label: 'الإنجاز', value: '94%' }]
-          },
-          {
-            id: 'app-store', name: 'متجر المستقبل', enName: 'Future Store', category: 'تجارة', version: 'v2.8', status: 'active',
-            url: 'https://store.future-system.example', db: 'future-central-d1', users: 42, opsToday: 315, uptime: '99.92%', accent: '#0284c7',
-            desc: 'إدارة المنتجات، الطلبات، المخزون، وبوابات الدفع.',
-            kpis: [{ label: 'طلبات اليوم', value: '64' }, { label: 'المنتجات', value: '284' }, { label: 'المبيعات', value: '$1,840' }]
-          },
-          {
-            id: 'app-hr', name: 'الموارد البشرية', enName: 'Future HR', category: 'موظفين', version: 'v2.1', status: 'active',
-            url: 'https://hr.future-system.example', db: 'future-central-d1', users: 23, opsToday: 185, uptime: '100%', accent: '#7c3aed',
-            desc: 'الحضور والانصراف، الإجازات، التقييمات، ومسيرات الرواتب.',
-            kpis: [{ label: 'الحضور', value: '21/23' }, { label: 'الإجازات', value: '3' }, { label: 'الرواتب', value: 'جاهز' }]
-          },
-          {
-            id: 'app-support', name: 'دعم العملاء', enName: 'Support Desk', category: 'دعم', version: 'v1.9', status: 'active',
-            url: 'https://support.future-system.example', db: 'future-central-d1', users: 14, opsToday: 264, uptime: '99.85%', accent: '#d97706',
-            desc: 'تذاكر الدعم الفني، الردود الآلية، وتقييم رضا العملاء.',
-            kpis: [{ label: 'التذاكر', value: '12' }, { label: 'الرد', value: '4 د' }, { label: 'الرضا', value: '4.8' }]
-          },
-          {
-            id: 'app-delivery', name: 'التوصيل والأسطول', enName: 'Future Fleet', category: 'عمليات', version: 'v1.4', status: 'active',
-            url: 'https://fleet.future-system.example', db: 'future-central-d1', users: 9, opsToday: 100, uptime: '99.60%', accent: '#0d9488',
-            desc: 'تتبع الشحنات، توزيع المناديب، وحالة التوصيل المباشر.',
-            kpis: [{ label: 'في الطريق', value: '27' }, { label: 'تم تسليمها', value: '73' }, { label: 'المناديب', value: '8' }]
-          },
-          {
-            id: 'app-academy', name: 'أكاديمية المستقبل', enName: 'Future Academy', category: 'تدريب', version: 'v1.1', status: 'paused',
-            url: 'https://academy.future-system.example', db: 'future-central-d1', users: 6, opsToday: 0, uptime: 'صيانة', accent: '#e11d48',
-            desc: 'منصة الدورات التدريبية الداخلية وإصدار الشهادات.',
-            kpis: [{ label: 'الدورات', value: '11' }, { label: 'المتدربون', value: '6' }, { label: 'الحالة', value: 'صيانة' }]
-          }
-        ],
-        news: [
-          {
-            id: 'news-1',
-            title: 'إطلاق النسخة الجديدة',
-            body: 'تم تحديث لوحة المالك المركزي بالثيم الأزرق التقني وشعار ثلاثي الأبعاد جديد.',
-            target: 'all', priority: 'important', date: '12:15', author: 'المالك'
-          },
-          {
-            id: 'news-2',
-            title: 'صيانة الأكاديمية',
-            body: 'سيتم إيقاف الأكاديمية مؤقتاً لتحديث الدورات دون تأثير على باقي التطبيقات.',
-            target: 'app-academy', priority: 'normal', date: '18:40', author: 'التقنية'
-          },
-          {
-            id: 'news-3',
-            title: 'تفعيل طابور الموافقات',
-            body: 'جميع العمليات الحساسة للوكلاء تخضع الآن لاعتماد المالك المباشر.',
-            target: 'all', priority: 'urgent', date: '09:30', author: 'الأمان'
-          }
-        ],
-        agents: [
-          {
-            id: 'agent-yamen', name: 'Yamen', role: 'المنسق العام', status: 'active',
-            model: 'Gemini 2.5 Pro', tasksDone: 84, limit: 'تنسيق',
-            desc: 'يخطط للعمليات ويوزّع المهام على Manus ويرفع القرارات الحساسة للمالك.'
-          },
-          {
-            id: 'agent-manus', name: 'Manus', role: 'الذراع التنفيذي', status: 'active',
-            model: 'Gemini 2.5 Flash', tasksDone: 142, limit: 'تنفيذ مقيد',
-            desc: 'ينفّذ المهام الفنية والتشغيلية المحددة بدقة تحت صلاحيات مضبوطة.'
-          },
-          {
-            id: 'agent-analyst', name: 'راصد البيانات', role: 'تحليل وتقارير', status: 'standby',
-            model: 'Gemini 2.5 Flash', tasksDone: 39, limit: 'قراءة فقط',
-            desc: 'يحلل مؤشرات الأداء واستهلاك قاعدة البيانات ويصدر ملخصات دورية.'
-          }
-        ],
-        approvals: [
-          { id: 'apr-1', agent: 'Manus', action: 'تنظيف السجلات المؤقتة', target: 'future-central-d1', time: '12 د', status: 'pending' },
-          { id: 'apr-2', agent: 'Yamen', action: 'إعادة تشغيل الأكاديمية', target: 'app-academy', time: '34 د', status: 'pending' }
-        ],
-        agentTasks: [
-          { id: 't-1', prompt: 'مراجعة استهلاك قاعدة المستقبل', assignedTo: 'Yamen ← راصد', status: 'مكتملة', time: '11:20' },
-          { id: 't-2', prompt: 'تقرير مبيعات المتجر الأسبوعي', assignedTo: 'Yamen ← Manus', status: 'مكتملة', time: '09:45' }
-        ],
-        sessions: [
-          { id: 'sess-1', user: 'محمد مصطفى بله', device: 'Android Mobile', ip: '197.252.x.x', time: 'نشط', current: true },
-          { id: 'sess-2', user: 'Yamen Token', device: 'Worker Edge', ip: 'Internal', time: 'نشط', current: false },
-          { id: 'sess-3', user: 'مشرف المتجر', device: 'Safari iPad', ip: '41.209.x.x', time: '18 د', current: false }
-        ],
-        auditLogs: [
-          { id: 'log-1', actor: 'المالك', action: 'ربط future-central-d1', target: 'النظام', time: '13:40', type: 'info' },
-          { id: 'log-2', actor: 'Yamen', action: 'طلب تشغيل الأكاديمية', target: 'الأكاديمية', time: '13:09', type: 'warn' },
-          { id: 'log-3', actor: 'الأمان', action: 'حظر محاولة دخول فاشلة', target: 'البوابة', time: '08:12', type: 'danger' }
-        ],
-        notifications: [
-          { id: 'n-1', title: 'طلب موافقة من Yamen', body: 'إعادة تشغيل تطبيق أكاديمية المستقبل.', time: '34 د', read: false, type: 'warn' },
-          { id: 'n-2', title: 'تنبيه أمني', body: 'تم حظر محاولة دخول فاشلة وتسجيلها.', time: '08:12', read: false, type: 'danger' },
-          { id: 'n-3', title: 'نسخة احتياطية ناجحة', body: 'تم حفظ نسخة من future-central-d1.', time: '09:00', read: false, type: 'success' }
-        ]
+        apps: [],
+        news: [],
+        agents: [],
+        approvals: [],
+        sessions: [],
+        auditLogs: [],
+        notifications: []
       };
     }
 
     let state = loadState();
     let currentView = 'home';
     let selectedAppId = null;
+    let pendingAppIconData = ''; // Stores uploaded icon base64 temporarily during modal
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return Object.assign(getInitialState(), JSON.parse(raw));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign(getCleanState(), parsed);
+        }
       } catch (e) {}
-      return getInitialState();
+      return getCleanState();
     }
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     // =====================================================================
-    // ANDROID BACK BUTTON SUPPORT (History API: pushState + popstate)
+    // ANDROID BACK BUTTON SUPPORT
     // =====================================================================
     let modalOpen = false;
     let notifOpen = false;
 
     function pushHistory(view, appId = null, overlay = null) {
-      try {
-        history.pushState({ view, appId, overlay }, '', `#${view}${appId ? '/' + appId : ''}`);
-      } catch (e) {}
+      try { history.pushState({ view, appId, overlay }, '', `#${view}${appId ? '/' + appId : ''}`); } catch (e) {}
     }
 
     window.addEventListener('popstate', (event) => {
-      // Close overlays first if open
-      if (modalOpen) {
-        hideModalDom();
-        return;
-      }
-      if (notifOpen) {
-        hideNotifDom();
-        return;
-      }
+      if (modalOpen) { hideModalDom(); return; }
+      if (notifOpen) { hideNotifDom(); return; }
       const st = event.state;
-      if (st && st.view) {
-        currentView = st.view;
-        selectedAppId = st.appId || null;
-      } else if (currentView === 'app-detail') {
-        currentView = 'apps';
-        selectedAppId = null;
-      } else {
-        currentView = 'home';
-        selectedAppId = null;
-      }
+      if (st && st.view) { currentView = st.view; selectedAppId = st.appId || null; }
+      else if (currentView === 'app-detail') { currentView = 'apps'; selectedAppId = null; }
+      else { currentView = 'home'; selectedAppId = null; }
       render();
     });
 
     function navigate(view, appId = null, skipHistory = false) {
       if (view === currentView && appId === selectedAppId) return;
-      currentView = view;
-      selectedAppId = appId;
+      currentView = view; selectedAppId = appId;
       if (!skipHistory) pushHistory(view, appId);
       render();
     }
 
     function goBack() {
-      if (history.length > 1) {
-        history.back();
-      } else {
-        navigate(currentView === 'app-detail' ? 'apps' : 'home', null, true);
-      }
+      if (history.length > 1) history.back();
+      else navigate(currentView === 'app-detail' ? 'apps' : 'home', null, true);
     }
 
     // =====================================================================
-    // REACTIVE 3D ICONS (SVG using theme CSS variables)
+    // REACTIVE 3D ICONS
     // =====================================================================
     function get3DIcon(name, sizeClass = 'w-10 h-10 sm:w-12 sm:h-12') {
       const icons = {
-        apps: `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="iA1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
-              </linearGradient>
-              <linearGradient id="iA2" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--primary-light)"/>
-              </linearGradient>
-            </defs>
-            <rect x="8" y="10" width="22" height="22" rx="7" fill="url(#iA1)"/>
-            <rect x="10" y="12" width="18" height="7" rx="3.5" fill="#fff" fill-opacity="0.35"/>
-            <rect x="34" y="10" width="22" height="22" rx="7" fill="url(#iA2)"/>
-            <rect x="36" y="12" width="18" height="7" rx="3.5" fill="#fff" fill-opacity="0.35"/>
-            <rect x="8" y="34" width="22" height="22" rx="7" fill="url(#iA2)"/>
-            <rect x="34" y="34" width="22" height="22" rx="7" fill="url(#iA1)"/>
-            <circle cx="45" cy="45" r="5" fill="#fff" fill-opacity="0.9"/>
-          </svg>`,
-        media: `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="iM1" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
-              </linearGradient>
-            </defs>
-            <path d="M12 28 L46 12 L46 50 L12 36 Z" fill="url(#iM1)" stroke="#fff" stroke-opacity="0.35" stroke-width="1.2"/>
-            <rect x="8" y="26" width="9" height="14" rx="4" fill="var(--primary-dark)"/>
-            <path d="M17 38 L22 52 L29 50 L25 39 Z" fill="var(--accent)"/>
-            <path d="M51 22 C56 26 56 36 51 40" stroke="var(--primary-light)" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M56 17 C62 24 62 38 56 45" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.65"/>
-          </svg>`,
-        agents: `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="iR1" x1="10" y1="10" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
-              </linearGradient>
-            </defs>
-            <line x1="32" y1="8" x2="32" y2="17" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>
-            <circle cx="32" cy="8" r="4" fill="var(--primary-light)"/>
-            <rect x="11" y="18" width="42" height="32" rx="13" fill="url(#iR1)"/>
-            <rect x="15" y="22" width="34" height="10" rx="5" fill="#fff" fill-opacity="0.28"/>
-            <rect x="17" y="27" width="30" height="14" rx="7" fill="#061418" fill-opacity="0.72"/>
-            <circle cx="25" cy="34" r="3.8" fill="var(--primary-light)"/>
-            <circle cx="39" cy="34" r="3.8" fill="var(--primary-light)"/>
-            <rect x="5" y="29" width="6" height="10" rx="3" fill="var(--accent)"/>
-            <rect x="53" y="29" width="6" height="10" rx="3" fill="var(--accent)"/>
-            <path d="M24 54 H40" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
-          </svg>`,
-        security: `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="iS1" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--primary-light)"/><stop offset="55%" stop-color="var(--primary)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
-              </linearGradient>
-            </defs>
-            <path d="M32 6 L54 15 V32 C54 46 43 55 32 59 C21 55 10 46 10 32 V15 Z" fill="url(#iS1)"/>
-            <path d="M32 10 L50 17.5 V31.5 C50 43 41 51 32 54.5 Z" fill="#fff" fill-opacity="0.18"/>
-            <path d="M23 32 L29.5 38.5 L42 25" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>`,
-        databases: `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="iD1" x1="10" y1="10" x2="54" y2="58" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
-              </linearGradient>
-            </defs>
-            <path d="M12 36 V48 C12 53 21 57 32 57 C43 57 52 53 52 48 V36 Z" fill="var(--primary-dark)"/>
-            <ellipse cx="32" cy="36" rx="20" ry="7.5" fill="var(--accent)"/>
-            <path d="M12 24 V36 C12 41 21 45 32 45 C43 45 52 41 52 36 V24 Z" fill="url(#iD1)"/>
-            <ellipse cx="32" cy="24" rx="20" ry="7.5" fill="var(--primary)"/>
-            <path d="M12 13 V24 C12 29 21 33 32 33 C43 33 52 29 52 24 V13 Z" fill="url(#iD1)"/>
-            <ellipse cx="32" cy="13" rx="20" ry="7.5" fill="var(--primary-light)"/>
-            <ellipse cx="32" cy="13" rx="13" ry="3.8" fill="#fff" fill-opacity="0.38"/>
-            <circle cx="43" cy="27" r="2.2" fill="#fff" fill-opacity="0.9"/>
-            <circle cx="43" cy="39" r="2.2" fill="#fff" fill-opacity="0.9"/>
-          </svg>`,
-        settings: `
-          <svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="iG1" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
-              </linearGradient>
-            </defs>
-            <path d="M27 8 H37 L39 14.5 C41 15.2 43 16.3 44.8 17.7 L51 15.5 L56 24.2 L51 28.5 C51.2 30.2 51.2 33.8 51 35.5 L56 39.8 L51 48.5 L44.8 46.3 C43 47.7 41 48.8 39 49.5 L37 56 H27 L25 49.5 C23 48.8 21 47.7 19.2 46.3 L13 48.5 L8 39.8 L13 35.5 C12.8 33.8 12.8 30.2 13 28.5 L8 24.2 L13 15.5 L19.2 17.7 C21 16.3 23 15.2 25 14.5 Z" fill="url(#iG1)"/>
-            <circle cx="32" cy="32" r="11" fill="var(--bg-surface)"/>
-            <circle cx="32" cy="32" r="7" fill="var(--primary-light)" fill-opacity="0.88"/>
-            <circle cx="30" cy="30" r="2.5" fill="#fff" fill-opacity="0.85"/>
-          </svg>`
+        apps: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="iA1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/></linearGradient>
+          <linearGradient id="iA2" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--primary-light)"/></linearGradient></defs>
+          <rect x="8" y="10" width="22" height="22" rx="7" fill="url(#iA1)"/><rect x="10" y="12" width="18" height="7" rx="3.5" fill="#fff" fill-opacity="0.35"/>
+          <rect x="34" y="10" width="22" height="22" rx="7" fill="url(#iA2)"/><rect x="36" y="12" width="18" height="7" rx="3.5" fill="#fff" fill-opacity="0.35"/>
+          <rect x="8" y="34" width="22" height="22" rx="7" fill="url(#iA2)"/><rect x="34" y="34" width="22" height="22" rx="7" fill="url(#iA1)"/>
+          <circle cx="45" cy="45" r="5" fill="#fff" fill-opacity="0.9"/></svg>`,
+        media: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="iM1" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/></linearGradient></defs>
+          <path d="M12 28 L46 12 L46 50 L12 36 Z" fill="url(#iM1)" stroke="#fff" stroke-opacity="0.35" stroke-width="1.2"/>
+          <rect x="8" y="26" width="9" height="14" rx="4" fill="var(--primary-dark)"/><path d="M17 38 L22 52 L29 50 L25 39 Z" fill="var(--accent)"/>
+          <path d="M51 22 C56 26 56 36 51 40" stroke="var(--primary-light)" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M56 17 C62 24 62 38 56 45" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.65"/></svg>`,
+        agents: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="iR1" x1="10" y1="10" x2="54" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/></linearGradient></defs>
+          <line x1="32" y1="8" x2="32" y2="17" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="32" cy="8" r="4" fill="var(--primary-light)"/><rect x="11" y="18" width="42" height="32" rx="13" fill="url(#iR1)"/>
+          <rect x="15" y="22" width="34" height="10" rx="5" fill="#fff" fill-opacity="0.28"/><rect x="17" y="27" width="30" height="14" rx="7" fill="#061418" fill-opacity="0.72"/>
+          <circle cx="25" cy="34" r="3.8" fill="var(--primary-light)"/><circle cx="39" cy="34" r="3.8" fill="var(--primary-light)"/>
+          <rect x="5" y="29" width="6" height="10" rx="3" fill="var(--accent)"/><rect x="53" y="29" width="6" height="10" rx="3" fill="var(--accent)"/>
+          <path d="M24 54 H40" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/></svg>`,
+        security: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="iS1" x1="12" y1="6" x2="52" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-light)"/><stop offset="55%" stop-color="var(--primary)"/><stop offset="100%" stop-color="var(--primary-dark)"/></linearGradient></defs>
+          <path d="M32 6 L54 15 V32 C54 46 43 55 32 59 C21 55 10 46 10 32 V15 Z" fill="url(#iS1)"/>
+          <path d="M32 10 L50 17.5 V31.5 C50 43 41 51 32 54.5 Z" fill="#fff" fill-opacity="0.18"/>
+          <path d="M23 32 L29.5 38.5 L42 25" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        databases: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="iD1" x1="10" y1="10" x2="54" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/></linearGradient></defs>
+          <path d="M12 36 V48 C12 53 21 57 32 57 C43 57 52 53 52 48 V36 Z" fill="var(--primary-dark)"/><ellipse cx="32" cy="36" rx="20" ry="7.5" fill="var(--accent)"/>
+          <path d="M12 24 V36 C12 41 21 45 32 45 C43 45 52 41 52 36 V24 Z" fill="url(#iD1)"/><ellipse cx="32" cy="24" rx="20" ry="7.5" fill="var(--primary)"/>
+          <path d="M12 13 V24 C12 29 21 33 32 33 C43 33 52 29 52 24 V13 Z" fill="url(#iD1)"/><ellipse cx="32" cy="13" rx="20" ry="7.5" fill="var(--primary-light)"/>
+          <ellipse cx="32" cy="13" rx="13" ry="3.8" fill="#fff" fill-opacity="0.38"/><circle cx="43" cy="27" r="2.2" fill="#fff" fill-opacity="0.9"/><circle cx="43" cy="39" r="2.2" fill="#fff" fill-opacity="0.9"/></svg>`,
+        settings: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="iG1" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/></linearGradient></defs>
+          <path d="M27 8 H37 L39 14.5 C41 15.2 43 16.3 44.8 17.7 L51 15.5 L56 24.2 L51 28.5 C51.2 30.2 51.2 33.8 51 35.5 L56 39.8 L51 48.5 L44.8 46.3 C43 47.7 41 48.8 39 49.5 L37 56 H27 L25 49.5 C23 48.8 21 47.7 19.2 46.3 L13 48.5 L8 39.8 L13 35.5 C12.8 33.8 12.8 30.2 13 28.5 L8 24.2 L13 15.5 L19.2 17.7 C21 16.3 23 15.2 25 14.5 Z" fill="url(#iG1)"/>
+          <circle cx="32" cy="32" r="11" fill="var(--bg-surface)"/><circle cx="32" cy="32" r="7" fill="var(--primary-light)" fill-opacity="0.88"/><circle cx="30" cy="30" r="2.5" fill="#fff" fill-opacity="0.85"/></svg>`
       };
       return icons[name] || icons.apps;
     }
@@ -826,18 +468,17 @@
     // =====================================================================
     // HELPERS
     // =====================================================================
-    function getActiveDb() {
-      return state.databases.find(d => d.id === state.activeDbId) || state.databases[0];
-    }
+    function getActiveDb() { return state.databases.find(d => d.id === state.activeDbId) || state.databases[0]; }
+    function escapeHtml(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function formatMb(mb) { return mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.round(mb) + ' MB'; }
 
     function applyTheme(themeId) {
       state.theme = themeId;
       document.documentElement.setAttribute('data-theme', themeId);
       const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme && primary) metaTheme.setAttribute('content', primary);
-      saveState();
-      render();
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && primary) meta.setAttribute('content', primary);
+      saveState(); render();
     }
 
     function applyPrefs() {
@@ -863,7 +504,7 @@
       const unread = state.notifications.filter(n => !n.read).length;
       const badge = document.getElementById('notif-badge');
       badge.textContent = unread;
-      badge.style.display = unread > 0 ? 'flex' : 'none';
+      if (unread > 0) badge.classList.remove('hidden'); else badge.classList.add('hidden');
     }
 
     function toast(message, type = 'success') {
@@ -874,11 +515,7 @@
       el.style.borderRight = `4px solid ${color}`;
       el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${color};"></span><span>${escapeHtml(message)}</span>`;
       box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3000);
     }
 
     function addLog(actor, action, target, type = 'info') {
@@ -886,53 +523,80 @@
       const stamp = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
       state.auditLogs.unshift({ id: 'log-' + Date.now(), actor, action, target, time: stamp, type });
       state.notifications.unshift({ id: 'n-' + Date.now(), title: action, body: `${actor} ← ${target}`, time: 'الآن', read: false, type });
-      saveState();
-      updateNotifBadge();
+      saveState(); updateNotifBadge();
     }
 
-    function formatMb(mb) {
-      return mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : Math.round(mb) + ' MB';
+    function copyText(text, label = 'تم النسخ!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast(label)).catch(() => fallbackCopy(text, label));
+      } else fallbackCopy(text, label);
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea'); ta.value = text;
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(label); } catch (e) {}
+      ta.remove();
     }
 
-    async function syncWithCloudflare() {
-      const url = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
-      toast('جاري اختبار الاتصال بقاعدة المستقبل...');
+    function renderAppIconHtml(app, sizeClass = 'w-10 h-10 sm:w-12 sm:h-12') {
+      if (app.iconUrl) {
+        return `<img src="${escapeHtml(app.iconUrl)}" alt="${escapeHtml(app.name)}" class="${sizeClass} rounded-xl object-cover shadow shrink-0 border" style="border-color: var(--border-soft);" />`;
+      }
+      const badge = app.iconEmoji || app.name.slice(0, 1);
+      return `<div class="${sizeClass} rounded-xl flex items-center justify-center text-white font-black text-base sm:text-xl shadow shrink-0" style="background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));">${escapeHtml(badge)}</div>`;
+    }
+
+    // =====================================================================
+    // ACTIVATE & IMPORT FROM DATABASE (Pinned until user switches DB!)
+    // =====================================================================
+    async function activateAndImportDatabase(dbId) {
+      const db = state.databases.find(d => d.id === dbId);
+      if (!db) return;
+      const url = (db.endpoint || state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+      toast(`جاري الاتصال واستيراد البيانات من ${db.name}...`);
+
       try {
         const headers = { 'Accept': 'application/json' };
         if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
-        const res = await fetch(`${url}/api/health`, { method: 'GET', headers });
-        if (res.ok) {
-          const data = await res.json().catch(() => ({}));
-          state.connectionMode = 'live';
-          state.lastSync = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-          if (data.usedMb) getActiveDb().usedMb = data.usedMb;
-          addLog('النظام', 'مزامنة مباشرة مع Cloudflare D1', 'D1', 'success');
-          toast('تم الاتصال بنجاح بقاعدة المستقبل!');
-        } else {
-          throw new Error('HTTP ' + res.status);
-        }
-      } catch (e) {
-        state.connectionMode = 'demo';
+        const res = await fetch(`${url}/api/bootstrap`, { method: 'GET', headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        // Import real database state & PIN it permanently!
+        state.activeDbId = db.id;
+        state.apiUrl = db.endpoint;
+        state.dbActivated = true;
+        db.status = 'connected';
+        if (typeof data.usedMb === 'number') db.usedMb = data.usedMb;
+        if (typeof data.totalMb === 'number') db.totalMb = data.totalMb;
+        if (typeof data.tablesCount === 'number') db.tablesCount = data.tablesCount;
+        if (typeof data.rowsCount === 'number') db.rowsCount = data.rowsCount;
+        if (Array.isArray(data.apps)) state.apps = data.apps;
+        if (Array.isArray(data.news)) state.news = data.news;
+        if (Array.isArray(data.agents)) state.agents = data.agents;
+        if (Array.isArray(data.approvals)) state.approvals = data.approvals;
+        if (Array.isArray(data.sessions)) state.sessions = data.sessions;
+        if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
+        if (Array.isArray(data.notifications)) state.notifications = data.notifications;
+
         state.lastSync = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-        toast('تعذر الوصول المباشر من المعاينة — العمل مستمر بالوضع المحلي الجاهز.', 'warn');
+        addLog('النظام', `تفعيل واستيراد البيانات من ${db.name}`, db.slug, 'success');
+        saveState(); render();
+        toast(`تم تنشيط "${db.name}" وتثبيت بياناتها بنجاح!`);
+      } catch (err) {
+        // Keep data untouched (ZERO fake data!), mark DB as awaiting Worker endpoint
+        db.status = 'unreachable';
+        state.activeDbId = db.id;
+        saveState(); render();
+        toast('تعذر الوصول لنقطة /api/bootstrap في Cloudflare Worker — تأكد من رفع worker-api-example.js وتفعيل CORS.', 'warn');
       }
-      saveState();
-      render();
     }
 
     // =====================================================================
-    // RENDER DISPATCHER
+    // RENDER
     // =====================================================================
     function render() {
-      const dot = document.getElementById('conn-dot');
-      const lbl = document.getElementById('conn-label');
-      if (dot && lbl) {
-        dot.style.background = state.connectionMode === 'live' ? '#10b981' : 'var(--primary)';
-        lbl.textContent = state.connectionMode === 'live' ? 'D1 Live' : 'D1 Ready';
-      }
-
       const main = document.getElementById('app-main');
-      // Home locks strictly to viewport height with NO scrolling!
       if (currentView === 'home') {
         main.className = 'relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-5 py-2 overflow-hidden flex flex-col';
         main.innerHTML = renderHome();
@@ -948,39 +612,35 @@
       }
     }
 
-    // =====================================================================
-    // HOME VIEW — Fits phone screen perfectly WITHOUT scrolling!
-    // (NO "آخر الأنشطة" card, NO bottom nav pills)
-    // =====================================================================
     function renderHome() {
       const activeApps = state.apps.filter(a => a.status === 'active').length;
-      const totalUsers = state.apps.reduce((s, a) => s + a.users, 0);
-      const totalOps = state.apps.reduce((s, a) => s + a.opsToday, 0);
+      const totalUsers = state.apps.reduce((s, a) => s + (Number(a.users) || 0), 0);
+      const totalOps = state.apps.reduce((s, a) => s + (Number(a.opsToday) || 0), 0);
       const db = getActiveDb();
       const remainingMb = Math.max(0, db.totalMb - db.usedMb);
-      const pct = Math.min(100, Math.round((db.usedMb / db.totalMb) * 100));
+      const pct = db.totalMb > 0 ? Math.min(100, Math.round((db.usedMb / db.totalMb) * 100)) : 0;
       const pendingApprovals = state.approvals.filter(a => a.status === 'pending').length;
 
       const cards = [
-        { id: 'apps',      title: 'التطبيقات',             sub: `${activeApps} نشط`,             icon: 'apps',      badge: `${state.apps.length}` },
-        { id: 'media',     title: 'المركز الإعلامي',       sub: `بث الأخبار`,                    icon: 'media',     badge: `${state.news.length}` },
-        { id: 'agents',    title: 'وكلاء منظومة المستقبل', sub: `Yamen • Manus`,                 icon: 'agents',    badge: pendingApprovals > 0 ? `${pendingApprovals}` : 'نشط', warn: pendingApprovals > 0 },
-        { id: 'security',  title: 'الأمان والرقابة',       sub: `سجل التدقيق`,                   icon: 'security',  badge: `${state.sessions.length}` },
-        { id: 'databases', title: 'قواعد البيانات',        sub: `نسخ ونقل فوري`,                 icon: 'databases', badge: `${state.databases.length}` },
-        { id: 'settings',  title: 'الإعدادات',             sub: `${THEMES.length} ثيمات`,        icon: 'settings',  badge: 'تحكم' }
+        { id: 'apps',      title: 'التطبيقات',             sub: `${activeApps} نشط`,      icon: 'apps',      badge: `${state.apps.length}` },
+        { id: 'media',     title: 'المركز الإعلامي',       sub: `بث الإشعارات`,           icon: 'media',     badge: `${state.news.length}` },
+        { id: 'agents',    title: 'وكلاء منظومة المستقبل', sub: `Yamen • Manus`,          icon: 'agents',    badge: pendingApprovals > 0 ? `${pendingApprovals}` : `${state.agents.length}`, warn: pendingApprovals > 0 },
+        { id: 'security',  title: 'الأمان والرقابة',       sub: `سجل التدقيق`,            icon: 'security',  badge: `${state.sessions.length}` },
+        { id: 'databases', title: 'قواعد البيانات',        sub: `تفعيل ونقل`,             icon: 'databases', badge: `${state.databases.length}` },
+        { id: 'settings',  title: 'الإعدادات',             sub: `${THEMES.length} ثيمات`, icon: 'settings',  badge: 'تحكم' }
       ];
 
       return `
         <div class="view-enter flex flex-col gap-2 sm:gap-3 h-full min-h-0">
-          <!-- 1. SINGLE-ROW KPI CARDS -->
+          <!-- KPI ROW (All 0 until imported or added!) -->
           <section class="shrink-0 grid grid-cols-4 gap-1.5 sm:gap-2.5">
             ${kpiChip('التطبيقات', state.apps.length)}
             ${kpiChip('النشطة', activeApps)}
             ${kpiChip('المستخدمون', totalUsers)}
-            ${kpiChip('العمليات', totalOps.toLocaleString('en-US'))}
+            ${kpiChip('العمليات', totalOps)}
           </section>
 
-          <!-- 2. DATABASE MEMORY & STORAGE CARD -->
+          <!-- DATABASE MEMORY CARD -->
           <section class="shrink-0 surface-card rounded-2xl p-2.5 sm:p-3.5">
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <div class="flex items-center gap-2 min-w-0">
@@ -988,15 +648,15 @@
                   ${get3DIcon('databases', 'w-5 h-5')}
                 </div>
                 <div class="min-w-0">
-                  <div class="text-[11px] sm:text-xs font-extrabold truncate">ذاكرة المنظومة — ${escapeHtml(db.name)}</div>
-                  <div class="text-[9.5px] sm:text-[10.5px] truncate" style="color: var(--text-muted);">
-                    ${db.tablesCount} جدول • ${db.rowsCount.toLocaleString('en-US')} سجل • ${escapeHtml(db.provider)}
+                  <div class="text-[11px] sm:text-xs font-extrabold truncate">${escapeHtml(db.name)}</div>
+                  <div class="text-[9px] sm:text-[10px] truncate" style="color: var(--text-muted);">
+                    ${db.status === 'connected' ? `${db.tablesCount} جدول • ${db.rowsCount} سجل • متصلة ومثبتة` : 'غير مستوردة بعد — اضغط تفعيل لجلب البيانات'}
                   </div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold badge-theme shrink-0">
-                ${state.connectionMode === 'live' ? 'مباشر' : 'D1'}
-              </span>
+              <button onclick="activateAndImportDatabase('${db.id}')" class="px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold shrink-0 ${db.status === 'connected' ? 'badge-theme' : 'btn-primary'}">
+                ${db.status === 'connected' ? 'مزامنة ✓' : 'تفعيل وجلب'}
+              </button>
             </div>
             <div class="w-full h-2.5 rounded-full overflow-hidden mb-1.5" style="background: var(--bg-surface-2);">
               <div class="memory-fill h-full rounded-full" style="width: ${pct}%;"></div>
@@ -1017,7 +677,7 @@
             </div>
           </section>
 
-          <!-- 3. CONTROL CARDS GRID — Fills remaining height! 3 cards per row × 2 rows -->
+          <!-- 6 CONTROL CARDS (3 per row × 2 rows) -->
           <section class="flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-2 sm:gap-3">
             ${cards.map(c => `
               <button onclick="navigate('${c.id}')" class="surface-card surface-card-interactive rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 relative h-full min-h-0 focus:outline-none">
@@ -1038,465 +698,423 @@
     }
 
     function kpiChip(label, value) {
-      return `
-        <div class="surface-card rounded-xl py-2 px-1 text-center flex flex-col justify-center">
-          <div class="text-[9px] sm:text-[10.5px] font-semibold truncate" style="color: var(--text-muted);">${escapeHtml(label)}</div>
-          <div class="text-[15px] sm:text-xl font-black leading-tight mt-0.5" style="color: var(--primary);">${escapeHtml(value)}</div>
-        </div>
-      `;
+      return `<div class="surface-card rounded-xl py-2 px-1 text-center flex flex-col justify-center">
+        <div class="text-[9px] sm:text-[10.5px] font-semibold truncate" style="color: var(--text-muted);">${escapeHtml(label)}</div>
+        <div class="text-[15px] sm:text-xl font-black leading-tight mt-0.5" style="color: var(--primary);">${escapeHtml(value)}</div>
+      </div>`;
     }
 
     function viewHeader(title, subtitle, actionHtml = '') {
-      return `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
-          <div class="flex items-center gap-2 min-w-0">
-            <button onclick="goBack()" class="p-2 rounded-xl surface-card hover:opacity-85 transition shrink-0" title="رجوع">
-              <svg class="w-4 h-4" style="color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18l6-6-6-6"/>
-              </svg>
-            </button>
-            <div class="min-w-0">
-              <h1 class="text-sm sm:text-base font-black truncate">${escapeHtml(title)}</h1>
-              <p class="text-[10px] sm:text-xs truncate" style="color: var(--text-muted);">${escapeHtml(subtitle)}</p>
-            </div>
+      return `<div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <button onclick="goBack()" class="p-2 rounded-xl surface-card hover:opacity-85 transition shrink-0" title="رجوع">
+            <svg class="w-4 h-4" style="color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-black truncate">${escapeHtml(title)}</h1>
+            <p class="text-[10px] sm:text-xs truncate" style="color: var(--text-muted);">${escapeHtml(subtitle)}</p>
           </div>
-          ${actionHtml}
         </div>
-      `;
+        ${actionHtml}
+      </div>`;
+    }
+
+    function emptyCard(msg, btnText = '', btnAction = '') {
+      return `<div class="surface-card rounded-2xl p-6 text-center space-y-2.5">
+        <div class="text-xs sm:text-sm font-bold" style="color: var(--text-muted);">${escapeHtml(msg)}</div>
+        ${btnText ? `<button onclick="${btnAction}" class="btn-primary text-xs font-bold px-4 py-2 rounded-xl">${escapeHtml(btnText)}</button>` : ''}
+      </div>`;
     }
 
     // =====================================================================
-    // APPS VIEW — STRICTLY 3 CARDS PER ROW!
+    // APPS VIEW — With real Icon Upload / URL / Emoji + 3 per row!
     // =====================================================================
     function renderApps() {
-      return `
-        <div class="view-enter pb-3">
-          ${viewHeader('التطبيقات', 'اضغط على أي تطبيق لفتح لوحة التحكم الخاصة به', `
-            <button onclick="openAddAppModal()" class="btn-primary text-[11px] font-bold px-3 py-1.5 rounded-xl">+ إضافة</button>
-          `)}
-          <div class="grid grid-cols-3 gap-1.5 sm:gap-3">
-            ${state.apps.map(app => `
-              <button onclick="navigate('app-detail', '${app.id}')" class="surface-card surface-card-interactive rounded-2xl p-2 sm:p-3 flex flex-col items-center text-center gap-1.5 relative min-h-[120px] sm:min-h-[145px]">
-                <span class="absolute top-1.5 left-1.5 w-2 h-2 rounded-full" style="background: ${app.status === 'active' ? '#10b981' : 'var(--danger)'};"></span>
-                <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-white font-black text-sm sm:text-lg shadow shrink-0 mt-1"
-                  style="background: linear-gradient(135deg, ${app.accent}, var(--primary-dark));">
-                  ${escapeHtml(app.name.slice(0, 1))}
-                </div>
-                <div class="w-full min-w-0">
-                  <div class="text-[10px] sm:text-xs font-extrabold leading-tight truncate">${escapeHtml(app.name)}</div>
-                  <div class="text-[8.5px] sm:text-[10px] mt-0.5 truncate" style="color: var(--text-muted);">${escapeHtml(app.version)} • ${app.users} مستخدم</div>
-                </div>
-                <span class="mt-auto px-2 py-0.5 rounded-full text-[8.5px] sm:text-[10px] font-bold badge-theme">
-                  ${app.status === 'active' ? 'نشط' : 'متوقف'}
-                </span>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-      `;
+      return `<div class="view-enter pb-3">
+        ${viewHeader('التطبيقات', 'أضف تطبيقاتك بأيقوناتها الحقيقية واربطها بنظام الإشعارات', `<button onclick="openAddAppModal()" class="btn-primary text-[11px] font-bold px-3 py-1.5 rounded-xl">+ إضافة تطبيق</button>`)}
+        ${state.apps.length === 0
+          ? emptyCard('لا توجد تطبيقات مضافة بعد. اضغط «إضافة تطبيق» أو فعّل قاعدة بيانات المستقبل لاستيراد التطبيقات تلقائياً.', '+ إضافة أول تطبيق', 'openAddAppModal()')
+          : `<div class="grid grid-cols-3 gap-1.5 sm:gap-3">
+              ${state.apps.map(app => `
+                <button onclick="navigate('app-detail', '${app.id}')" class="surface-card surface-card-interactive rounded-2xl p-2 sm:p-3 flex flex-col items-center text-center gap-1.5 relative min-h-[122px] sm:min-h-[148px]">
+                  <span class="absolute top-1.5 left-1.5 w-2 h-2 rounded-full" style="background: ${app.status === 'active' ? '#10b981' : 'var(--danger)'};"></span>
+                  <div class="mt-1">${renderAppIconHtml(app, 'w-10 h-10 sm:w-12 sm:h-12')}</div>
+                  <div class="w-full min-w-0">
+                    <div class="text-[10px] sm:text-xs font-extrabold leading-tight truncate">${escapeHtml(app.name)}</div>
+                    <div class="text-[8.5px] sm:text-[10px] mt-0.5 truncate" style="color: var(--text-muted);">${escapeHtml(app.version || 'v1.0')}</div>
+                  </div>
+                  <span class="mt-auto px-2 py-0.5 rounded-full text-[8.5px] sm:text-[10px] font-bold badge-theme">${app.status === 'active' ? 'نشط' : 'متوقف'}</span>
+                </button>
+              `).join('')}
+            </div>`
+        }
+      </div>`;
+    }
+
+    function getEmbedSnippetForApp(appId) {
+      const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+      return `<!-- ضع هذا السطر قبل </body> داخل تطبيقك لعرض رسائل المالك في الأعلى لجميع المستخدمين -->
+<script src="${apiBase}/future-notify.js" data-app-id="${appId}" data-api="${apiBase}"><\/script>`;
     }
 
     function renderAppDetail(id) {
-      const app = state.apps.find(a => a.id === id) || state.apps[0];
-      const appNews = state.news.filter(n => n.target === 'all' || n.target === app.id);
-      return `
-        <div class="view-enter space-y-3 pb-3">
-          ${viewHeader(app.name, `${app.enName} • ${app.version}`, `
-            <button onclick="toggleAppStatus('${app.id}')" class="btn-primary text-[11px] font-bold px-3 py-1.5 rounded-xl">
-              ${app.status === 'active' ? 'إيقاف' : 'تشغيل'}
-            </button>
-          `)}
+      const app = state.apps.find(a => a.id === id);
+      if (!app) return renderApps();
+      const appNews = state.news.filter(n => n.targets === 'all' || (Array.isArray(n.targets) && n.targets.includes(app.id)));
+      const snippet = getEmbedSnippetForApp(app.id);
 
-          <div class="grid grid-cols-3 gap-2">
-            ${(app.kpis || []).map(k => `
-              <div class="surface-card rounded-xl p-2.5 text-center">
-                <div class="text-[9.5px] sm:text-[11px]" style="color: var(--text-muted);">${escapeHtml(k.label)}</div>
-                <div class="text-sm sm:text-lg font-black mt-0.5" style="color: var(--primary);">${escapeHtml(k.value)}</div>
-              </div>
-            `).join('')}
+      return `<div class="view-enter space-y-3 pb-3">
+        ${viewHeader(app.name, `المعرف: ${app.id} • ${app.version || 'v1.0'}`, `
+          <div class="flex gap-1.5">
+            <button onclick="toggleAppStatus('${app.id}')" class="badge-theme text-[11px] font-bold px-2.5 py-1.5 rounded-xl">${app.status === 'active' ? 'إيقاف' : 'تشغيل'}</button>
+            <button onclick="deleteApp('${app.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl text-white" style="background: var(--danger);">حذف</button>
           </div>
+        `)}
 
-          <div class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
-            <div class="flex justify-between py-1.5 border-b" style="border-color: var(--border-soft);"><span style="color: var(--text-muted);">الحالة</span><strong>${app.status === 'active' ? 'نشط' : 'متوقف'}</strong></div>
-            <div class="flex justify-between py-1.5 border-b" style="border-color: var(--border-soft);"><span style="color: var(--text-muted);">القاعدة</span><strong>${escapeHtml(getActiveDb().slug)}</strong></div>
-            <div class="flex justify-between py-1.5 border-b" style="border-color: var(--border-soft);"><span style="color: var(--text-muted);">نسبة التوفر</span><strong style="color: var(--primary);">${escapeHtml(app.uptime)}</strong></div>
-            <div class="flex justify-between py-1.5"><span style="color: var(--text-muted);">العمليات اليوم</span><strong>${app.opsToday}</strong></div>
-            <div class="grid grid-cols-2 gap-2 pt-2">
-              <button onclick="simulateAppAction('${app.id}', 'تحديث كاش التطبيق')" class="py-2 rounded-xl text-[11px] font-bold badge-theme">تحديث الكاش</button>
-              <a href="${escapeHtml(app.url)}" target="_blank" rel="noopener noreferrer" class="btn-primary py-2 rounded-xl text-[11px] font-bold text-center">فتح الرابط ↗</a>
-            </div>
+        <!-- Live Top-Bar Notification Preview for this App -->
+        ${appNews.length ? `
+          <div class="rounded-xl px-3 py-2 text-white text-xs flex items-center justify-between gap-2 shadow"
+            style="background: ${appNews[0].priority === 'urgent' ? 'var(--danger)' : appNews[0].priority === 'important' ? 'var(--warn)' : 'var(--primary)'};">
+            <div class="truncate"><strong>🔔 إشعار أعلى التطبيق:</strong> ${escapeHtml(appNews[0].title)} — ${escapeHtml(appNews[0].body)}</div>
           </div>
+        ` : ''}
 
-          <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-            ${appNews.slice(0, 3).map(n => `
-              <div class="surface-card rounded-xl p-2 sm:p-2.5">
-                <div class="text-[10px] sm:text-xs font-extrabold truncate">${escapeHtml(n.title)}</div>
-                <p class="text-[9px] sm:text-[10.5px] mt-1 line-clamp-2" style="color: var(--text-muted);">${escapeHtml(n.body)}</p>
-              </div>
-            `).join('')}
+        <div class="surface-card rounded-2xl p-3.5 flex items-center gap-3">
+          ${renderAppIconHtml(app, 'w-14 h-14')}
+          <div class="min-w-0 flex-1 text-xs space-y-0.5">
+            <div class="font-black text-sm truncate">${escapeHtml(app.name)}</div>
+            <div style="color: var(--text-muted);">التصنيف: ${escapeHtml(app.category || 'عام')} • المستخدمون: ${app.users || 0}</div>
+            <div class="truncate" style="color: var(--primary);">${escapeHtml(app.url || '—')}</div>
           </div>
         </div>
-      `;
+
+        <!-- Drop-in Broadcast Notification Connector -->
+        <div class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold">كود ربط الإشعارات العلوية لهذا التطبيق</h3>
+            <button onclick="copySnippet('${app.id}')" class="btn-primary text-[10.5px] font-bold px-3 py-1 rounded-lg">نسخ الكود</button>
+          </div>
+          <p class="text-[11px]" style="color: var(--text-muted);">أضف هذا السطر في ملف <code>index.html</code> الخاص بتطبيق <strong>${escapeHtml(app.name)}</strong> حتى تصل جميع رسائل المركز الإعلامي في الشريط العلوي لكل مستخدميه تلقائياً.</p>
+          <pre class="rounded-xl p-2.5 text-[10.5px] overflow-x-auto" dir="ltr" style="background: var(--bg-surface-2); color: var(--text-main);">${escapeHtml(snippet)}</pre>
+        </div>
+      </div>`;
+    }
+
+    function copySnippet(appId) {
+      copyText(getEmbedSnippetForApp(appId), 'تم نسخ كود الربط!');
     }
 
     function toggleAppStatus(id) {
-      const app = state.apps.find(a => a.id === id);
-      if (!app) return;
+      const app = state.apps.find(a => a.id === id); if (!app) return;
       app.status = app.status === 'active' ? 'paused' : 'active';
-      addLog('المالك', `${app.status === 'active' ? 'تشغيل' : 'إيقاف'} ${app.name}`, app.id, app.status === 'active' ? 'success' : 'warn');
-      toast(`${app.status === 'active' ? 'تم تشغيل' : 'تم إيقاف'} ${app.name}`);
+      addLog('المالك', `${app.status === 'active' ? 'تشغيل' : 'إيقاف'} ${app.name}`, app.id, 'info');
       render();
     }
 
-    function simulateAppAction(id, label) {
-      const app = state.apps.find(a => a.id === id);
-      if (!app) return;
-      addLog('المالك', label, app.name, 'success');
-      toast(`تم: ${label}`);
+    function deleteApp(id) {
+      const app = state.apps.find(a => a.id === id); if (!app) return;
+      state.apps = state.apps.filter(a => a.id !== id);
+      addLog('المالك', `حذف تطبيق ${app.name}`, id, 'danger');
+      saveState(); toast('تم حذف التطبيق'); navigate('apps', null, true);
     }
 
     function openAddAppModal() {
+      pendingAppIconData = '';
       showModal(`
-        <h3 class="font-extrabold text-sm mb-3">إضافة تطبيق جديد</h3>
+        <h3 class="font-extrabold text-sm mb-3">إضافة تطبيق جديد بالأيقونة</h3>
         <form onsubmit="submitNewApp(event)" class="space-y-2.5 text-xs">
-          <input id="new-app-name" required class="input-field w-full rounded-xl px-3 py-2" placeholder="اسم التطبيق" />
+          <!-- Icon preview & upload -->
+          <div class="flex items-center gap-3 p-2.5 rounded-xl" style="background: var(--bg-surface-2);">
+            <div id="new-app-icon-preview" class="w-14 h-14 rounded-xl flex items-center justify-center font-black text-xl text-white shrink-0 shadow" style="background: var(--primary);">+</div>
+            <div class="flex-1 space-y-1.5">
+              <label class="block font-bold">ارفع أيقونة التطبيق من جهازك</label>
+              <input type="file" accept="image/*" onchange="handleIconUpload(event)" class="text-[10.5px] w-full" />
+            </div>
+          </div>
+          <input id="new-app-icon-url" oninput="previewIconUrl(this.value)" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="أو الصق رابط الأيقونة (https://...)" />
+          <input id="new-app-name" required class="input-field w-full rounded-xl px-3 py-2" placeholder="اسم التطبيق (مثال: المستودعاتية)" />
           <div class="grid grid-cols-2 gap-2">
-            <input id="new-app-cat" required class="input-field rounded-xl px-3 py-2" placeholder="التصنيف" />
+            <input id="new-app-id" class="input-field rounded-xl px-3 py-2" dir="ltr" placeholder="معرف (مثل: warehouse)" />
             <input id="new-app-ver" value="v1.0" class="input-field rounded-xl px-3 py-2" placeholder="الإصدار" />
           </div>
-          <input id="new-app-url" value="https://" class="input-field w-full rounded-xl px-3 py-2" placeholder="رابط التطبيق" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="new-app-cat" class="input-field rounded-xl px-3 py-2" placeholder="التصنيف" />
+            <input id="new-app-emoji" class="input-field rounded-xl px-3 py-2" placeholder="رمز بديل (اختياري)" />
+          </div>
+          <input id="new-app-url" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="رابط التطبيق https://..." />
           <div class="flex gap-2 pt-1">
-            <button type="submit" class="btn-primary flex-1 py-2 rounded-xl font-bold">إضافة</button>
-            <button type="button" onclick="closeOverlayWithHistory('modal')" class="px-4 py-2 rounded-xl font-bold" style="background: var(--bg-surface-2);">إلغاء</button>
+            <button type="submit" class="btn-primary flex-1 py-2.5 rounded-xl font-bold">حفظ وإضافة</button>
+            <button type="button" onclick="closeOverlayWithHistory('modal')" class="px-4 py-2.5 rounded-xl font-bold" style="background: var(--bg-surface-2);">إلغاء</button>
           </div>
         </form>
       `);
+    }
+
+    function handleIconUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAppIconData = reader.result;
+        const box = document.getElementById('new-app-icon-preview');
+        if (box) box.innerHTML = `<img src="${pendingAppIconData}" class="w-full h-full object-cover rounded-xl" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewIconUrl(url) {
+      if (!url || !url.startsWith('http')) return;
+      const box = document.getElementById('new-app-icon-preview');
+      if (box && !pendingAppIconData) box.innerHTML = `<img src="${escapeHtml(url)}" class="w-full h-full object-cover rounded-xl" />`;
     }
 
     function submitNewApp(e) {
       e.preventDefault();
       const name = document.getElementById('new-app-name').value.trim();
-      const cat = document.getElementById('new-app-cat').value.trim();
+      const rawId = document.getElementById('new-app-id').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      const id = rawId || ('app-' + Date.now());
       const ver = document.getElementById('new-app-ver').value.trim() || 'v1.0';
-      const url = document.getElementById('new-app-url').value.trim() || 'https://';
-      state.apps.push({
-        id: 'app-' + Date.now(), name, enName: name, category: cat, version: ver, status: 'active',
-        url, db: getActiveDb().slug, users: 1, opsToday: 0, uptime: '100%', accent: 'var(--primary)',
-        desc: 'تطبيق متصل بمنظومة المستقبل.',
-        kpis: [{ label: 'المستخدمون', value: '1' }, { label: 'الحالة', value: 'جديد' }, { label: 'الربط', value: 'متصل' }]
-      });
-      addLog('المالك', `إضافة تطبيق: ${name}`, getActiveDb().slug, 'success');
+      const cat = document.getElementById('new-app-cat').value.trim() || 'عام';
+      const emoji = document.getElementById('new-app-emoji').value.trim();
+      const url = document.getElementById('new-app-url').value.trim();
+      const iconUrlInput = document.getElementById('new-app-icon-url').value.trim();
+      const iconUrl = pendingAppIconData || iconUrlInput || '';
+
+      state.apps.push({ id, name, category: cat, version: ver, status: 'active', url, iconUrl, iconEmoji: emoji, users: 0, opsToday: 0 });
+      addLog('المالك', `إضافة تطبيق: ${name}`, id, 'success');
+      pendingAppIconData = '';
       closeOverlayWithHistory('modal');
-      toast(`تم إضافة "${name}"`);
+      toast(`تم إضافة "${name}" بأيقونته بنجاح`);
       render();
     }
 
     // =====================================================================
-    // MEDIA CENTER — STRICTLY 3 CARDS PER ROW!
+    // MEDIA CENTER — Broadcast to ALL or Selected Apps (Top-Bar Alerts!)
     // =====================================================================
     function renderMedia() {
-      return `
-        <div class="view-enter space-y-3 pb-3">
-          ${viewHeader('المركز الإعلامي', 'نشر الأخبار والتعميمات لكل التطبيقات والمستخدمين')}
-          <form onsubmit="publishNews(event)" class="surface-card rounded-2xl p-3 space-y-2.5 text-xs">
-            <input id="news-title" required class="input-field w-full rounded-xl px-3 py-2" placeholder="عنوان الخبر أو التعميم..." />
-            <textarea id="news-body" required rows="2" class="input-field w-full rounded-xl px-3 py-2" placeholder="نص الرسالة لجميع المستخدمين..."></textarea>
-            <div class="grid grid-cols-3 gap-2">
-              <select id="news-target" class="input-field rounded-xl px-2 py-2 col-span-2">
-                <option value="all">جميع التطبيقات والمستخدمين</option>
-                ${state.apps.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('')}
-              </select>
-              <select id="news-priority" class="input-field rounded-xl px-2 py-2">
-                <option value="normal">عادي</option>
-                <option value="important">مهم</option>
-                <option value="urgent">عاجل</option>
-              </select>
-            </div>
-            <button type="submit" class="btn-primary w-full py-2 rounded-xl font-bold">نشر وبث الآن</button>
-          </form>
+      return `<div class="view-enter space-y-3 pb-3">
+        ${viewHeader('المركز الإعلامي', 'بث الرسائل إلى شريط الإشعارات العلوي في كل أو بعض التطبيقات')}
 
-          <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-            ${state.news.map(n => {
-              const prColor = n.priority === 'urgent' ? 'var(--danger)' : n.priority === 'important' ? 'var(--warn)' : 'var(--primary)';
-              return `
-                <div class="surface-card rounded-2xl p-2 sm:p-3 flex flex-col gap-1.5">
+        <form onsubmit="publishNews(event)" class="surface-card rounded-2xl p-3 space-y-2.5 text-xs">
+          <input id="news-title" required class="input-field w-full rounded-xl px-3 py-2" placeholder="عنوان الإشعار..." />
+          <textarea id="news-body" required rows="2" class="input-field w-full rounded-xl px-3 py-2" placeholder="نص الرسالة التي ستظهر أعلى التطبيق لجميع المستخدمين..."></textarea>
+
+          <!-- Target Selector: All or specific apps -->
+          <div class="p-2.5 rounded-xl space-y-2" style="background: var(--bg-surface-2);">
+            <label class="flex items-center gap-2 font-extrabold cursor-pointer">
+              <input type="checkbox" id="target-all" checked onchange="toggleTargetAppsList(this.checked)" class="w-4 h-4" />
+              <span>إرسال إلى جميع تطبيقات منظومة المستقبل وجميع المستخدمين</span>
+            </label>
+            <div id="target-apps-box" class="hidden flex-wrap gap-1.5 pt-1">
+              ${state.apps.length
+                ? state.apps.map(a => `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg surface-card cursor-pointer text-[11px] font-bold">
+                    <input type="checkbox" class="target-app-chk w-3.5 h-3.5" value="${a.id}" />
+                    <span>${escapeHtml(a.name)}</span>
+                  </label>`).join('')
+                : `<span class="text-[11px]" style="color: var(--text-muted);">أضف تطبيقات أولاً لتحديدها بشكل فردي.</span>`}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="news-priority" class="input-field rounded-xl px-2.5 py-2">
+              <option value="normal">عادي (أزرق/أساسي)</option>
+              <option value="important">مهم (تنبيه ذهبي)</option>
+              <option value="urgent">عاجل (شريط أحمر)</option>
+            </select>
+            <button type="submit" class="btn-primary py-2 rounded-xl font-bold">بث الرسالة الآن</button>
+          </div>
+        </form>
+
+        ${state.news.length === 0
+          ? emptyCard('لم يتم بث أي رسائل إعلامية بعد.')
+          : `<div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+              ${state.news.map(n => {
+                const prColor = n.priority === 'urgent' ? 'var(--danger)' : n.priority === 'important' ? 'var(--warn)' : 'var(--primary)';
+                const targetText = n.targets === 'all' ? 'الكل' : `${(n.targets || []).length} تطبيق`;
+                return `<div class="surface-card rounded-2xl p-2 sm:p-3 flex flex-col gap-1.5">
                   <div class="flex items-center justify-between gap-1">
-                    <span class="text-[8.5px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full text-white" style="background: ${prColor};">
-                      ${n.priority === 'urgent' ? 'عاجل' : n.priority === 'important' ? 'مهم' : 'عادي'}
-                    </span>
-                    <span class="text-[8.5px]" style="color: var(--text-muted);">${escapeHtml(n.date)}</span>
+                    <span class="text-[8.5px] font-bold px-1.5 py-0.5 rounded-full text-white" style="background:${prColor};">${escapeHtml(targetText)}</span>
+                    <button onclick="deleteNews('${n.id}')" class="text-[9px] opacity-60 hover:opacity-100">✕</button>
                   </div>
                   <div class="text-[10px] sm:text-xs font-extrabold leading-snug">${escapeHtml(n.title)}</div>
-                  <p class="text-[9px] sm:text-[10.5px] leading-relaxed line-clamp-3" style="color: var(--text-muted);">${escapeHtml(n.body)}</p>
-                  <div class="mt-auto text-[8.5px] font-bold truncate" style="color: var(--primary);">${escapeHtml(n.author)}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
+                  <p class="text-[9px] sm:text-[10.5px] line-clamp-3" style="color: var(--text-muted);">${escapeHtml(n.body)}</p>
+                  <div class="mt-auto text-[8.5px]" style="color: var(--text-muted);">${escapeHtml(n.date)}</div>
+                </div>`;
+              }).join('')}
+            </div>`
+        }
+      </div>`;
     }
 
-    function publishNews(e) {
+    function toggleTargetAppsList(isAll) {
+      const box = document.getElementById('target-apps-box');
+      if (!box) return;
+      box.classList.toggle('hidden', isAll);
+      box.classList.toggle('flex', !isAll);
+    }
+
+    async function publishNews(e) {
       e.preventDefault();
       const title = document.getElementById('news-title').value.trim();
       const body = document.getElementById('news-body').value.trim();
-      const target = document.getElementById('news-target').value;
       const priority = document.getElementById('news-priority').value;
+      const isAll = document.getElementById('target-all').checked;
+      const targets = isAll ? 'all' : Array.from(document.querySelectorAll('.target-app-chk:checked')).map(i => i.value);
+      if (!isAll && targets.length === 0) { toast('اختر تطبيقاً واحداً على الأقل أو اختر الكل', 'warn'); return; }
+
       const now = new Date();
       const date = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      state.news.unshift({ id: 'news-' + Date.now(), title, body, target, priority, date, author: 'المالك' });
-      addLog('المركز الإعلامي', `بث خبر: ${title}`, target === 'all' ? 'الجميع' : target, 'info');
-      toast('تم نشر الخبر بنجاح!');
+      const payload = { id: 'news-' + Date.now(), title, body, targets, priority, date, author: 'المالك' };
+      state.news.unshift(payload);
+      addLog('المركز الإعلامي', `بث رسالة: ${title}`, isAll ? 'جميع التطبيقات' : targets.join(', '), 'info');
+
+      // Also attempt live push to Cloudflare Worker /api/broadcast
+      try {
+        const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+        await fetch(`${apiBase}/api/broadcast`, { method: 'POST', headers, body: JSON.stringify(payload) });
+      } catch (err) {}
+
+      saveState(); toast('تم بث الرسالة وحفظها لتوزيعها على التطبيقات المستهدفة!');
       render();
     }
 
+    function deleteNews(id) {
+      state.news = state.news.filter(n => n.id !== id);
+      saveState(); render();
+    }
+
     // =====================================================================
-    // AI AGENTS — STRICTLY 3 CARDS PER ROW!
+    // AGENTS VIEW
     // =====================================================================
     function renderAgents() {
-      const pending = state.approvals.filter(a => a.status === 'pending');
-      return `
-        <div class="view-enter space-y-3 pb-3">
-          ${viewHeader('وكلاء منظومة المستقبل', 'المالك يقرر • يامن ينسق • Manus ينفذ', `
-            <button onclick="openAddAgentModal()" class="btn-primary text-[11px] font-bold px-3 py-1.5 rounded-xl">+ وكيل</button>
-          `)}
-
-          <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-            ${state.agents.map(ag => `
-              <div class="surface-card rounded-2xl p-2 sm:p-3 flex flex-col items-center text-center gap-1.5">
-                <div class="icon-3d-wrap w-10 h-10 sm:w-12 sm:h-12">${get3DIcon('agents', 'w-7 h-7 sm:w-8 sm:h-8')}</div>
-                <div class="w-full min-w-0">
-                  <div class="text-[10.5px] sm:text-xs font-extrabold truncate">${escapeHtml(ag.name)}</div>
-                  <div class="text-[8.5px] sm:text-[10px] font-bold truncate" style="color: var(--primary);">${escapeHtml(ag.role)}</div>
+      return `<div class="view-enter space-y-3 pb-3">
+        ${viewHeader('وكلاء منظومة المستقبل', 'أضف Yamen وManus ووكلاءك المتخصصين تحت رقابتك', `<button onclick="openAddAgentModal()" class="btn-primary text-[11px] font-bold px-3 py-1.5 rounded-xl">+ وكيل</button>`)}
+        ${state.agents.length === 0
+          ? emptyCard('لا يوجد وكلاء مضافون حالياً. اضغط «+ وكيل» لإضافة Yamen أو Manus أو استوردهم من قاعدة البيانات.', '+ إضافة وكيل جديد', 'openAddAgentModal()')
+          : `<div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+              ${state.agents.map(ag => `
+                <div class="surface-card rounded-2xl p-2 sm:p-3 flex flex-col items-center text-center gap-1.5">
+                  <div class="icon-3d-wrap w-10 h-10 sm:w-12 sm:h-12">${get3DIcon('agents', 'w-7 h-7 sm:w-8 sm:h-8')}</div>
+                  <div class="text-[10.5px] sm:text-xs font-extrabold truncate w-full">${escapeHtml(ag.name)}</div>
+                  <div class="text-[8.5px] sm:text-[10px] font-bold truncate w-full" style="color: var(--primary);">${escapeHtml(ag.role)}</div>
+                  <button onclick="toggleAgentKillSwitch('${ag.id}')" class="mt-auto w-full text-[9px] font-bold py-1.5 rounded-lg border"
+                    style="background: var(--bg-surface-2); border-color: ${ag.status === 'stopped' ? 'var(--primary)' : 'var(--danger)'}; color: ${ag.status === 'stopped' ? 'var(--primary)' : 'var(--danger)'};">
+                    ${ag.status === 'stopped' ? 'تفعيل' : 'إيقاف'}
+                  </button>
                 </div>
-                <div class="text-[8.5px] sm:text-[10px] w-full rounded-lg py-1" style="background: var(--bg-surface-2);">
-                  ${ag.tasksDone} مهمة • ${escapeHtml(ag.limit)}
-                </div>
-                <button onclick="toggleAgentKillSwitch('${ag.id}')" class="mt-auto w-full text-[9px] sm:text-[10.5px] font-bold py-1.5 rounded-lg border"
-                  style="background: var(--bg-surface-2); border-color: ${ag.status === 'stopped' ? 'var(--primary)' : 'var(--danger)'}; color: ${ag.status === 'stopped' ? 'var(--primary)' : 'var(--danger)'};">
-                  ${ag.status === 'stopped' ? 'تفعيل' : 'إيقاف'}
-                </button>
-              </div>
-            `).join('')}
-          </div>
-
-          ${pending.length ? `
-            <div class="space-y-1.5">
-              <div class="text-xs font-extrabold px-1" style="color: var(--warn);">طابور الموافقات (${pending.length})</div>
-              <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-                ${pending.map(a => `
-                  <div class="surface-card rounded-xl p-2 sm:p-2.5 flex flex-col gap-1.5" style="border-color: var(--warn);">
-                    <div class="text-[9.5px] sm:text-xs font-extrabold leading-tight">${escapeHtml(a.agent)}: ${escapeHtml(a.action)}</div>
-                    <div class="text-[8.5px]" style="color: var(--text-muted);">${escapeHtml(a.target)}</div>
-                    <div class="flex gap-1 mt-auto">
-                      <button onclick="decideApproval('${a.id}', 'approved')" class="btn-primary flex-1 text-[9px] font-bold py-1 rounded-lg">موافقة</button>
-                      <button onclick="decideApproval('${a.id}', 'rejected')" class="flex-1 text-[9px] font-bold py-1 rounded-lg text-white" style="background: var(--danger);">رفض</button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-
-          <form onsubmit="dispatchAgentTask(event)" class="surface-card rounded-2xl p-3 flex gap-2">
-            <input id="agent-task-input" required class="input-field flex-1 rounded-xl px-3 py-2 text-xs" placeholder="وجّه مهمة لـ Yamen..." />
-            <button type="submit" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">إرسال</button>
-          </form>
-        </div>
-      `;
-    }
-
-    function decideApproval(id, decision) {
-      const apr = state.approvals.find(a => a.id === id);
-      if (!apr) return;
-      apr.status = decision;
-      addLog('المالك', `${decision === 'approved' ? 'اعتماد' : 'رفض'} ${apr.agent}`, apr.target, decision === 'approved' ? 'success' : 'warn');
-      toast(decision === 'approved' ? 'تم اعتماد الطلب' : 'تم رفض الطلب', decision === 'approved' ? 'success' : 'warn');
-      render();
+              `).join('')}
+            </div>`
+        }
+      </div>`;
     }
 
     function toggleAgentKillSwitch(id) {
-      const ag = state.agents.find(a => a.id === id);
-      if (!ag) return;
+      const ag = state.agents.find(a => a.id === id); if (!ag) return;
       ag.status = ag.status === 'stopped' ? 'active' : 'stopped';
       addLog('المالك', `${ag.status === 'stopped' ? 'إيقاف' : 'تفعيل'} ${ag.name}`, 'الوكلاء', ag.status === 'stopped' ? 'danger' : 'success');
-      toast(ag.status === 'stopped' ? `تم إيقاف ${ag.name}` : `تم تفعيل ${ag.name}`);
-      render();
-    }
-
-    function dispatchAgentTask(e) {
-      e.preventDefault();
-      const input = document.getElementById('agent-task-input');
-      const prompt = input.value.trim();
-      if (!prompt) return;
-      const yamen = state.agents.find(a => a.id === 'agent-yamen');
-      if (yamen) yamen.tasksDone += 1;
-      addLog('المالك', `مهمة لـ Yamen: ${prompt}`, 'Yamen', 'info');
-      toast('تم إرسال المهمة لـ Yamen');
       render();
     }
 
     function openAddAgentModal() {
-      showModal(`
-        <h3 class="font-extrabold text-sm mb-3">إضافة وكيل متخصص</h3>
+      showModal(`<h3 class="font-extrabold text-sm mb-3">إضافة وكيل ذكاء اصطناعي</h3>
         <form onsubmit="submitNewAgent(event)" class="space-y-2.5 text-xs">
-          <input id="new-ag-name" required class="input-field w-full rounded-xl px-3 py-2" placeholder="اسم الوكيل" />
-          <input id="new-ag-role" required class="input-field w-full rounded-xl px-3 py-2" placeholder="الدور التخصصي" />
-          <select id="new-ag-limit" class="input-field w-full rounded-xl px-3 py-2">
-            <option value="قراءة فقط">قراءة فقط</option>
-            <option value="موافقة المالك">موافقة المالك</option>
-            <option value="تنفيذ مقيد">تنفيذ مقيد</option>
-          </select>
+          <input id="new-ag-name" required class="input-field w-full rounded-xl px-3 py-2" placeholder="اسم الوكيل (مثلاً: Yamen أو Manus)" />
+          <input id="new-ag-role" required class="input-field w-full rounded-xl px-3 py-2" placeholder="الدور (المنسق العام / الذراع التنفيذي)" />
           <div class="flex gap-2 pt-1">
             <button type="submit" class="btn-primary flex-1 py-2 rounded-xl font-bold">إضافة</button>
             <button type="button" onclick="closeOverlayWithHistory('modal')" class="px-4 py-2 rounded-xl font-bold" style="background: var(--bg-surface-2);">إلغاء</button>
           </div>
-        </form>
-      `);
+        </form>`);
     }
-
     function submitNewAgent(e) {
       e.preventDefault();
       const name = document.getElementById('new-ag-name').value.trim();
       const role = document.getElementById('new-ag-role').value.trim();
-      const limit = document.getElementById('new-ag-limit').value;
-      state.agents.push({ id: 'ag-' + Date.now(), name, role, status: 'standby', model: 'Gemini 2.5 Flash', tasksDone: 0, limit, desc: 'وكيل متخصص.' });
+      state.agents.push({ id: 'ag-' + Date.now(), name, role, status: 'active' });
       addLog('المالك', `إضافة وكيل: ${name}`, 'الوكلاء', 'success');
-      closeOverlayWithHistory('modal');
-      toast(`تم إضافة "${name}"`);
-      render();
+      closeOverlayWithHistory('modal'); render();
     }
 
     // =====================================================================
-    // SECURITY & AUDIT — STRICTLY 3 CARDS PER ROW!
+    // SECURITY VIEW
     // =====================================================================
     function renderSecurity() {
-      return `
-        <div class="view-enter space-y-3 pb-3">
-          ${viewHeader('الأمان والرقابة', 'حماية السيادة، الجلسات النشطة، وسجل التدقيق')}
-
-          <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 text-center">
-            <div class="surface-card rounded-2xl p-2.5">
-              <div class="text-[9.5px] sm:text-xs" style="color: var(--text-muted);">التحقق الثنائي</div>
-              <div class="text-sm sm:text-base font-black mt-0.5" style="color: var(--primary);">${state.mfaEnabled ? 'مفعّل' : 'معطّل'}</div>
-            </div>
-            <div class="surface-card rounded-2xl p-2.5">
-              <div class="text-[9.5px] sm:text-xs" style="color: var(--text-muted);">اعتماد المالك</div>
-              <div class="text-sm sm:text-base font-black mt-0.5" style="color: var(--primary);">${state.requireOwnerApproval ? 'إلزامي' : 'مفتوح'}</div>
-            </div>
-            <div class="surface-card rounded-2xl p-2.5">
-              <div class="text-[9.5px] sm:text-xs" style="color: var(--text-muted);">سجل التدقيق</div>
-              <div class="text-sm sm:text-base font-black mt-0.5" style="color: var(--primary);">${state.auditLogs.length}</div>
-            </div>
-          </div>
-
-          <div class="text-xs font-extrabold px-1">الجلسات النشطة (${state.sessions.length})</div>
-          <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-            ${state.sessions.map(s => `
-              <div class="surface-card rounded-2xl p-2 sm:p-3 flex flex-col gap-1.5 text-center">
-                <div class="text-[10px] sm:text-xs font-extrabold truncate">${escapeHtml(s.user)}</div>
-                <div class="text-[8.5px] sm:text-[10px] truncate" style="color: var(--text-muted);">${escapeHtml(s.device)}</div>
-                <div class="mt-auto">
-                  ${s.current
-                    ? `<span class="badge-theme text-[8.5px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full">جلستك</span>`
-                    : `<button onclick="revokeSession('${s.id}')" class="w-full text-[9px] font-bold py-1 rounded-lg text-white" style="background: var(--danger);">إبطال</button>`}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="text-xs font-extrabold px-1">سجل التدقيق</div>
-          <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-            ${state.auditLogs.slice(0, 9).map(l => `
-              <div class="surface-card rounded-xl p-2 sm:p-2.5 flex flex-col gap-1">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="w-2 h-2 rounded-full shrink-0" style="background: ${l.type === 'danger' ? 'var(--danger)' : l.type === 'warn' ? 'var(--warn)' : 'var(--primary)'};"></span>
-                  <span class="text-[8.5px]" style="color: var(--text-muted);">${escapeHtml(l.time)}</span>
-                </div>
-                <div class="text-[9.5px] sm:text-xs font-extrabold truncate">${escapeHtml(l.actor)}</div>
-                <div class="text-[8.5px] sm:text-[10px] line-clamp-2" style="color: var(--text-muted);">${escapeHtml(l.action)}</div>
-              </div>
-            `).join('')}
-          </div>
+      return `<div class="view-enter space-y-3 pb-3">
+        ${viewHeader('الأمان والرقابة', 'حماية السيادة، الجلسات النشطة، وسجل التدقيق')}
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 text-center">
+          <div class="surface-card rounded-2xl p-2.5"><div class="text-[9.5px]" style="color: var(--text-muted);">التحقق الثنائي</div><div class="text-sm font-black mt-0.5" style="color: var(--primary);">${state.mfaEnabled ? 'مفعّل' : 'معطّل'}</div></div>
+          <div class="surface-card rounded-2xl p-2.5"><div class="text-[9.5px]" style="color: var(--text-muted);">اعتماد المالك</div><div class="text-sm font-black mt-0.5" style="color: var(--primary);">${state.requireOwnerApproval ? 'إلزامي' : 'مفتوح'}</div></div>
+          <div class="surface-card rounded-2xl p-2.5"><div class="text-[9.5px]" style="color: var(--text-muted);">السجلات</div><div class="text-sm font-black mt-0.5" style="color: var(--primary);">${state.auditLogs.length}</div></div>
         </div>
-      `;
-    }
-
-    function revokeSession(id) {
-      state.sessions = state.sessions.filter(x => x.id !== id);
-      addLog('المالك', 'إبطال جلسة نشطة', 'الأمان', 'warn');
-      toast('تم إبطال الجلسة');
-      render();
+        ${state.auditLogs.length === 0
+          ? emptyCard('سجل التدقيق فارغ حالياً — ستُسجّل فيه كل عملية حقيقية تقوم بها.')
+          : `<div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+              ${state.auditLogs.slice(0, 12).map(l => `
+                <div class="surface-card rounded-xl p-2 sm:p-2.5 flex flex-col gap-1">
+                  <div class="flex items-center justify-between"><span class="w-2 h-2 rounded-full" style="background: ${l.type === 'danger' ? 'var(--danger)' : l.type === 'warn' ? 'var(--warn)' : 'var(--primary)'};"></span><span class="text-[8.5px]" style="color: var(--text-muted);">${escapeHtml(l.time)}</span></div>
+                  <div class="text-[9.5px] sm:text-xs font-extrabold truncate">${escapeHtml(l.actor)}</div>
+                  <div class="text-[8.5px] sm:text-[10px] line-clamp-2" style="color: var(--text-muted);">${escapeHtml(l.action)}</div>
+                </div>
+              `).join('')}
+            </div>`
+        }
+      </div>`;
     }
 
     // =====================================================================
-    // DATABASES — STRICTLY 3 CARDS PER ROW!
+    // DATABASES VIEW — Tap any DB to Activate, Import & Pin!
     // =====================================================================
     function renderDatabases() {
       const active = getActiveDb();
-      return `
-        <div class="view-enter space-y-3 pb-3">
-          ${viewHeader('قواعد البيانات', 'إضافة قاعدة، نسخ كامل، وتشغيل فوري', `
-            <div class="flex gap-1.5">
-              <button onclick="downloadFullBackup()" class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold badge-theme">JSON</button>
-              <button onclick="openAddDbModal()" class="btn-primary text-[11px] font-bold px-3 py-1.5 rounded-xl">+ قاعدة</button>
-            </div>
-          `)}
-
-          <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-            ${state.databases.map(db => {
-              const isActive = db.id === active.id;
-              const pct = Math.min(100, Math.round((db.usedMb / db.totalMb) * 100));
-              return `
-                <div class="surface-card rounded-2xl p-2 sm:p-3 flex flex-col items-center text-center gap-1.5" ${isActive ? 'style="border: 2px solid var(--primary);"' : ''}>
-                  <div class="icon-3d-wrap w-9 h-9 sm:w-11 sm:h-11">${get3DIcon('databases', 'w-6 h-6 sm:w-7 sm:h-7')}</div>
-                  <div class="w-full min-w-0">
-                    <div class="text-[10px] sm:text-xs font-extrabold truncate">${escapeHtml(db.name)}</div>
-                    <div class="text-[8.5px] sm:text-[10px] truncate" style="color: var(--text-muted);">${escapeHtml(db.provider)}</div>
-                  </div>
-                  <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-surface-2);">
-                    <div class="memory-fill h-full rounded-full" style="width: ${pct}%;"></div>
-                  </div>
-                  <div class="text-[8.5px] sm:text-[10px] font-bold">${formatMb(db.usedMb)} / ${formatMb(db.totalMb)}</div>
-                  <div class="w-full mt-auto">
-                    ${isActive
-                      ? `<button onclick="syncWithCloudflare()" class="btn-primary w-full text-[9px] sm:text-[10.5px] font-bold py-1.5 rounded-lg">النشطة ✓</button>`
-                      : `<button onclick="openMigrateModal('${db.id}')" class="w-full text-[9px] sm:text-[10.5px] font-bold py-1.5 rounded-lg badge-theme">نسخ وتشغيل</button>`}
-                  </div>
-                </div>
-              `;
-            }).join('')}
+      return `<div class="view-enter space-y-3 pb-3">
+        ${viewHeader('قواعد البيانات', 'اضغط على القاعدة لتنشيطها واستيراد بياناتها وتثبيتها', `
+          <div class="flex gap-1.5">
+            <button onclick="downloadFullBackup()" class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold badge-theme">JSON</button>
+            <button onclick="openAddDbModal()" class="btn-primary text-[11px] font-bold px-3 py-1.5 rounded-xl">+ قاعدة</button>
           </div>
+        `)}
+
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+          ${state.databases.map(db => {
+            const isActive = db.id === active.id;
+            const pct = db.totalMb > 0 ? Math.min(100, Math.round((db.usedMb / db.totalMb) * 100)) : 0;
+            return `<div class="surface-card rounded-2xl p-2 sm:p-3 flex flex-col items-center text-center gap-1.5" ${isActive ? 'style="border: 2px solid var(--primary);"' : ''}>
+              <div class="icon-3d-wrap w-9 h-9 sm:w-11 sm:h-11">${get3DIcon('databases', 'w-6 h-6 sm:w-7 sm:h-7')}</div>
+              <div class="w-full min-w-0">
+                <div class="text-[10px] sm:text-xs font-extrabold truncate">${escapeHtml(db.name)}</div>
+                <div class="text-[8.5px] sm:text-[10px] truncate" style="color: var(--text-muted);">${escapeHtml(db.provider)}</div>
+              </div>
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-surface-2);"><div class="memory-fill h-full rounded-full" style="width:${pct}%;"></div></div>
+              <div class="text-[8.5px] sm:text-[10px] font-bold">${formatMb(db.usedMb)} / ${formatMb(db.totalMb)}</div>
+              <button onclick="activateAndImportDatabase('${db.id}')" class="mt-auto w-full text-[9px] sm:text-[10.5px] font-bold py-1.5 rounded-lg ${isActive && db.status === 'connected' ? 'badge-theme' : 'btn-primary'}">
+                ${isActive && db.status === 'connected' ? 'مثبتة — تحديث' : 'تفعيل واستيراد'}
+              </button>
+            </div>`;
+          }).join('')}
         </div>
-      `;
+      </div>`;
     }
 
     function openAddDbModal() {
-      showModal(`
-        <h3 class="font-extrabold text-sm mb-2">إضافة قاعدة بيانات جديدة</h3>
+      showModal(`<h3 class="font-extrabold text-sm mb-2">إضافة قاعدة بيانات جديدة</h3>
         <form onsubmit="submitNewDb(event)" class="space-y-2.5 text-xs">
           <input id="new-db-name" required class="input-field w-full rounded-xl px-3 py-2" placeholder="اسم القاعدة" />
           <div class="grid grid-cols-2 gap-2">
             <select id="new-db-provider" class="input-field rounded-xl px-3 py-2">
               <option value="Cloudflare D1">Cloudflare D1</option>
-              <option value="Cloudflare R2">Cloudflare R2</option>
               <option value="Supabase">Supabase</option>
               <option value="Turso SQLite">Turso SQLite</option>
             </select>
-            <input id="new-db-gb" type="number" min="1" max="500" value="10" class="input-field rounded-xl px-3 py-2" placeholder="GB" />
+            <input id="new-db-gb" type="number" min="1" value="5" class="input-field rounded-xl px-3 py-2" placeholder="GB" />
           </div>
-          <input id="new-db-url" value="${escapeHtml(DEFAULT_WORKER_URL)}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" />
-          <label class="flex items-center gap-2 p-2 rounded-xl" style="background: var(--bg-surface-2);">
-            <input type="checkbox" id="new-db-clone-now" checked class="w-4 h-4" />
-            <span class="font-bold text-[11px]">نسخ كامل لكل البيانات وتشغيل القاعدة فوراً</span>
-          </label>
+          <input id="new-db-url" value="${escapeHtml(DEFAULT_WORKER_URL)}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="Worker API URL" />
           <div class="flex gap-2 pt-1">
-            <button type="submit" class="btn-primary flex-1 py-2 rounded-xl font-bold">إضافة وتنفيذ</button>
+            <button type="submit" class="btn-primary flex-1 py-2 rounded-xl font-bold">إضافة</button>
             <button type="button" onclick="closeOverlayWithHistory('modal')" class="px-4 py-2 rounded-xl font-bold" style="background: var(--bg-surface-2);">إلغاء</button>
           </div>
-        </form>
-      `);
+        </form>`);
     }
 
     function submitNewDb(e) {
@@ -1505,283 +1123,166 @@
       const provider = document.getElementById('new-db-provider').value;
       const gb = Math.max(1, Number(document.getElementById('new-db-gb').value) || 5);
       const endpoint = document.getElementById('new-db-url').value.trim() || DEFAULT_WORKER_URL;
-      const cloneNow = document.getElementById('new-db-clone-now').checked;
-      const newDb = {
-        id: 'db-' + Date.now(), name, slug: 'db-' + Math.random().toString(36).slice(2, 7),
-        provider, endpoint, totalMb: gb * 1024, usedMb: 0, tablesCount: 0, rowsCount: 0,
-        status: 'standby', lastBackup: 'الآن', isDefault: false
-      };
-      state.databases.push(newDb);
+      state.databases.push({ id: 'db-' + Date.now(), name, slug: 'db-' + Math.random().toString(36).slice(2,7), provider, endpoint, totalMb: gb * 1024, usedMb: 0, tablesCount: 0, rowsCount: 0, status: 'idle', lastBackup: '—', isDefault: false });
       addLog('المالك', `إضافة قاعدة: ${name}`, provider, 'info');
-      saveState();
-      if (cloneNow) openMigrateModal(newDb.id);
-      else { closeOverlayWithHistory('modal'); toast(`تمت إضافة "${name}"`); render(); }
-    }
-
-    function openMigrateModal(targetDbId) {
-      const source = getActiveDb();
-      const target = state.databases.find(d => d.id === targetDbId);
-      if (!target) return;
-      showModal(`
-        <h3 class="font-extrabold text-sm mb-2">نسخ كامل ونقل التشغيل</h3>
-        <p class="text-xs leading-relaxed mb-3" style="color: var(--text-muted);">
-          نسخ جميع بيانات <strong>${escapeHtml(source.name)}</strong> (${state.apps.length} تطبيقات) إلى <strong>${escapeHtml(target.name)}</strong> وتشغيل اللوحة عليها فوراً.
-        </p>
-        <div id="migrate-progress-box" class="hidden space-y-2 mb-3">
-          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--bg-surface-2);">
-            <div id="migrate-bar" class="memory-fill h-full rounded-full" style="width: 15%;"></div>
-          </div>
-          <div id="migrate-status" class="text-[11px] font-bold text-center" style="color: var(--primary);">جاري التجهيز...</div>
-        </div>
-        <div id="migrate-actions" class="flex gap-2">
-          <button onclick="runMigration('${target.id}')" class="btn-primary flex-1 py-2 rounded-xl text-xs font-bold">تأكيد وبدء النقل</button>
-          <button onclick="closeOverlayWithHistory('modal')" class="px-4 py-2 rounded-xl text-xs font-bold" style="background: var(--bg-surface-2);">إلغاء</button>
-        </div>
-      `);
-    }
-
-    function runMigration(targetDbId) {
-      const source = getActiveDb();
-      const target = state.databases.find(d => d.id === targetDbId);
-      if (!target) return;
-      document.getElementById('migrate-actions').classList.add('hidden');
-      document.getElementById('migrate-progress-box').classList.remove('hidden');
-      const bar = document.getElementById('migrate-bar');
-      const st = document.getElementById('migrate-status');
-      const steps = [
-        { p: 30, msg: 'نسخ احتياطي كامل للقاعدة الحالية...' },
-        { p: 65, msg: 'نقل جداول التطبيقات والمستخدمين...' },
-        { p: 100, msg: 'تفعيل اللوحة على القاعدة الجديدة...' }
-      ];
-      let i = 0;
-      const timer = setInterval(() => {
-        if (i < steps.length) { bar.style.width = steps[i].p + '%'; st.textContent = steps[i].msg; i++; }
-        else {
-          clearInterval(timer);
-          target.usedMb = source.usedMb; target.tablesCount = source.tablesCount; target.rowsCount = source.rowsCount;
-          target.status = 'connected'; target.lastBackup = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
-          state.activeDbId = target.id; state.apiUrl = target.endpoint;
-          addLog('المالك', `نقل التشغيل إلى ${target.name}`, target.slug, 'success');
-          saveState();
-          setTimeout(() => { closeOverlayWithHistory('modal'); toast(`اللوحة تعمل الآن على "${target.name}"`); render(); }, 350);
-        }
-      }, 600);
+      saveState(); closeOverlayWithHistory('modal'); toast('تمت إضافة القاعدة'); render();
     }
 
     function downloadFullBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
+      const a = document.createElement('a'); a.href = url;
       a.download = `future-owner-console-backup-${new Date().toISOString().slice(0,10)}.json`;
-      document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
-      toast('تم تحميل النسخة الاحتياطية (JSON)');
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      toast('تم تحميل النسخة (JSON)');
     }
 
     // =====================================================================
-    // SETTINGS — ALL ACCORDIONS CLOSED BY DEFAULT!
+    // SETTINGS — FIXED ACCORDIONS (Close 100% flush with zero padding gap!)
     // =====================================================================
-    function renderSettings() {
+    function accordion(icon, title, bodyHtml) {
       return `
-        <div class="view-enter space-y-2.5 pb-3">
-          ${viewHeader('الإعدادات', 'جميع الأقسام قابلة للطي ومغلقة افتراضياً')}
-
-          <!-- 1. Themes (CLOSED by default) -->
-          <div class="accordion-item surface-card rounded-2xl overflow-hidden">
-            <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-4 py-3 flex items-center justify-between text-right font-extrabold text-xs sm:text-sm">
-              <span class="flex items-center gap-2">🎨 <span>الثيمات والألوان التفاعلية (${THEMES.length})</span></span>
-              <span class="accordion-chevron text-xs" style="color: var(--primary);">▼</span>
-            </button>
-            <div class="accordion-body">
-              <div class="accordion-inner px-3 pb-3">
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  ${THEMES.map(t => themeCardHtml(t)).join('')}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. Database Settings (CLOSED by default) -->
-          <div class="accordion-item surface-card rounded-2xl overflow-hidden">
-            <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-4 py-3 flex items-center justify-between text-right font-extrabold text-xs sm:text-sm">
-              <span class="flex items-center gap-2">🗄️ <span>إعدادات قاعدة البيانات (Cloudflare D1)</span></span>
-              <span class="accordion-chevron text-xs" style="color: var(--primary);">▼</span>
-            </button>
-            <div class="accordion-body">
-              <div class="accordion-inner px-3 pb-3 space-y-2.5 text-xs">
-                <select onchange="quickSwitchDb(this.value)" class="input-field w-full rounded-xl px-3 py-2">
-                  ${state.databases.map(d => `<option value="${d.id}" ${d.id === state.activeDbId ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
-                </select>
-                <input id="set-api-url" value="${escapeHtml(state.apiUrl)}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="Worker API URL" />
-                <input id="set-api-token" type="password" value="${escapeHtml(state.apiToken)}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="API Token (اختياري)" />
-                <div class="flex gap-2">
-                  <button onclick="saveDbSettings()" class="btn-primary flex-1 py-2 rounded-xl font-bold">حفظ</button>
-                  <button onclick="syncWithCloudflare()" class="flex-1 py-2 rounded-xl font-bold badge-theme">اختبار الاتصال</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. Sovereignty & Security (CLOSED by default) -->
-          <div class="accordion-item surface-card rounded-2xl overflow-hidden">
-            <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-4 py-3 flex items-center justify-between text-right font-extrabold text-xs sm:text-sm">
-              <span class="flex items-center gap-2">🛡️ <span>إعدادات السيادة والأمان</span></span>
-              <span class="accordion-chevron text-xs" style="color: var(--primary);">▼</span>
-            </button>
-            <div class="accordion-body">
-              <div class="accordion-inner px-3 pb-3 space-y-2 text-xs">
-                ${toggleRow('تأكيد المالك قبل العمليات الحساسة', state.requireOwnerApproval, "toggleBoolPref('requireOwnerApproval')")}
-                ${toggleRow('التحقق الثنائي (2FA / Passkeys)', state.mfaEnabled, "toggleBoolPref('mfaEnabled')")}
-                ${toggleRow('نسخ احتياطي تلقائي قبل النقل', state.autoBackupBeforeMigration, "toggleBoolPref('autoBackupBeforeMigration')")}
-              </div>
-            </div>
-          </div>
-
-          <!-- 4. Language & Motion (CLOSED by default) -->
-          <div class="accordion-item surface-card rounded-2xl overflow-hidden">
-            <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-4 py-3 flex items-center justify-between text-right font-extrabold text-xs sm:text-sm">
-              <span class="flex items-center gap-2">🌐 <span>اللغة والمظهر</span></span>
-              <span class="accordion-chevron text-xs" style="color: var(--primary);">▼</span>
-            </button>
-            <div class="accordion-body">
-              <div class="accordion-inner px-3 pb-3 space-y-2 text-xs">
-                <div class="flex items-center justify-between p-2.5 rounded-xl" style="background: var(--bg-surface-2);">
-                  <span class="font-bold">اتجاه ولغة الواجهة</span>
-                  <button onclick="toggleLanguage()" class="btn-primary px-3 py-1.5 rounded-lg font-bold">${state.lang === 'ar' ? 'English LTR' : 'العربية RTL'}</button>
-                </div>
-                ${toggleRow('تقليل المؤثرات الحركية', state.reduceMotion, "toggleBoolPref('reduceMotion')")}
-              </div>
-            </div>
-          </div>
-
-          <!-- 5. Reset (CLOSED by default) -->
-          <div class="accordion-item surface-card rounded-2xl overflow-hidden">
-            <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-4 py-3 flex items-center justify-between text-right font-extrabold text-xs sm:text-sm">
-              <span class="flex items-center gap-2">♻️ <span>إدارة بيانات المعاينة</span></span>
-              <span class="accordion-chevron text-xs" style="color: var(--primary);">▼</span>
-            </button>
-            <div class="accordion-body">
-              <div class="accordion-inner px-3 pb-3 flex items-center justify-between text-xs gap-2">
-                <span style="color: var(--text-muted);">استعادة الإعدادات الافتراضية</span>
-                <button onclick="resetAllData()" class="px-3 py-1.5 rounded-lg font-bold text-white" style="background: var(--danger);">إعادة الضبط</button>
-              </div>
+        <div class="accordion-item surface-card rounded-2xl overflow-hidden">
+          <button type="button" onclick="this.parentElement.classList.toggle('open')" class="w-full px-4 py-3 flex items-center justify-between text-right font-extrabold text-xs sm:text-sm">
+            <span class="flex items-center gap-2">${icon} <span>${escapeHtml(title)}</span></span>
+            <span class="accordion-chevron text-xs" style="color: var(--primary);">▼</span>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-inner">
+              <div class="px-3.5 pb-3.5 pt-0.5">${bodyHtml}</div>
             </div>
           </div>
         </div>
       `;
+    }
+
+    function renderSettings() {
+      const globalSnippet = `<!-- ضع هذا السطر في أي تطبيق تابع لمنظومة المستقبل -->
+<script src="${(state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '')}/future-notify.js" data-app-id="APP_ID" data-api="${(state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '')}"><\/script>`;
+
+      return `<div class="view-enter space-y-2 pb-3">
+        ${viewHeader('الإعدادات', 'جميع الشرائط قابلة للطي وتغلق بالكامل افتراضياً')}
+
+        ${accordion('🎨', `الثيمات والألوان التفاعلية (${THEMES.length})`, `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${THEMES.map(t => themeCardHtml(t)).join('')}
+          </div>
+        `)}
+
+        ${accordion('🗄️', 'إعدادات قاعدة البيانات (Cloudflare D1)', `
+          <div class="space-y-2 text-xs">
+            <select onchange="state.activeDbId=this.value;saveState();render();" class="input-field w-full rounded-xl px-3 py-2">
+              ${state.databases.map(d => `<option value="${d.id}" ${d.id === state.activeDbId ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+            </select>
+            <input id="set-api-url" value="${escapeHtml(state.apiUrl)}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="Worker API URL" />
+            <input id="set-api-token" type="password" value="${escapeHtml(state.apiToken)}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="API Token (اختياري)" />
+            <div class="flex gap-2">
+              <button onclick="saveDbSettings()" class="btn-primary flex-1 py-2 rounded-xl font-bold">حفظ</button>
+              <button onclick="activateAndImportDatabase(state.activeDbId)" class="flex-1 py-2 rounded-xl font-bold badge-theme">تفعيل واستيراد</button>
+            </div>
+          </div>
+        `)}
+
+        ${accordion('📡', 'كود ربط الإشعارات العلوية بالتطبيقات', `
+          <div class="space-y-2 text-xs">
+            <p class="text-[11px]" style="color: var(--text-muted);">أضف هذا السطر في أي تطبيق واستبدل <code>APP_ID</code> بمعرف التطبيق لتصله رسائل المركز الإعلامي فوق التطبيق لجميع المستخدمين.</p>
+            <pre class="rounded-xl p-2.5 text-[10px] overflow-x-auto" dir="ltr" style="background: var(--bg-surface-2);">${escapeHtml(globalSnippet)}</pre>
+            <button onclick="copyGlobalSnippet()" class="btn-primary w-full py-2 rounded-xl font-bold">نسخ كود الربط العام</button>
+          </div>
+        `)}
+
+        ${accordion('🛡️', 'السيادة والأمان', `
+          <div class="space-y-2 text-xs">
+            ${toggleRow('تأكيد المالك قبل العمليات الحساسة', state.requireOwnerApproval, "toggleBoolPref('requireOwnerApproval')")}
+            ${toggleRow('التحقق الثنائي (2FA / Passkeys)', state.mfaEnabled, "toggleBoolPref('mfaEnabled')")}
+            ${toggleRow('نسخ احتياطي تلقائي قبل النقل', state.autoBackupBeforeMigration, "toggleBoolPref('autoBackupBeforeMigration')")}
+          </div>
+        `)}
+
+        ${accordion('🌐', 'اللغة والمظهر', `
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between p-2.5 rounded-xl" style="background: var(--bg-surface-2);">
+              <span class="font-bold">اتجاه ولغة الواجهة</span>
+              <button onclick="toggleLanguage()" class="btn-primary px-3 py-1.5 rounded-lg font-bold">${state.lang === 'ar' ? 'English LTR' : 'العربية RTL'}</button>
+            </div>
+            ${toggleRow('تقليل المؤثرات الحركية', state.reduceMotion, "toggleBoolPref('reduceMotion')")}
+          </div>
+        `)}
+
+        ${accordion('♻️', 'مسح البيانات والعودة للصفر', `
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span style="color: var(--text-muted);">مسح كل البيانات المحفوظة محلياً</span>
+            <button onclick="resetToZero()" class="px-3 py-1.5 rounded-lg font-bold text-white" style="background: var(--danger);">تصفير التطبيق</button>
+          </div>
+        `)}
+      </div>`;
+    }
+
+    function copyGlobalSnippet() {
+      const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+      copyText(`<script src="${apiBase}/future-notify.js" data-app-id="APP_ID" data-api="${apiBase}"><\/script>`, 'تم نسخ كود الربط العام!');
     }
 
     function themeCardHtml(t) {
       const selected = state.theme === t.id;
-      return `
-        <button onclick="applyTheme('${t.id}')" class="rounded-xl p-2.5 flex flex-col gap-1.5 text-right transition border"
-          style="background: var(--bg-surface-2); border-color: ${selected ? 'var(--primary)' : 'var(--border-soft)'}; ${selected ? 'box-shadow: 0 0 0 2px var(--glow);' : ''}">
-          <div class="flex items-center gap-1">
-            ${t.swatches.map(s => `<span class="w-4 h-4 rounded-full border border-white shadow-sm" style="background:${s};"></span>`).join('')}
-          </div>
-          <div class="text-[10.5px] font-extrabold leading-tight">${escapeHtml(t.name)}</div>
-        </button>
-      `;
+      return `<button type="button" onclick="applyTheme('${t.id}')" class="rounded-xl p-2.5 flex flex-col gap-1.5 text-right border transition"
+        style="background: var(--bg-surface-2); border-color: ${selected ? 'var(--primary)' : 'var(--border-soft)'}; ${selected ? 'box-shadow: 0 0 0 2px var(--glow);' : ''}">
+        <div class="flex items-center gap-1">${t.swatches.map(s => `<span class="w-4 h-4 rounded-full border border-white shadow-sm" style="background:${s};"></span>`).join('')}</div>
+        <div class="text-[10.5px] font-extrabold leading-tight">${escapeHtml(t.name)}</div>
+      </button>`;
     }
 
     function toggleRow(title, checked, handler) {
-      return `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl" style="background: var(--bg-surface-2);">
-          <span class="font-bold">${escapeHtml(title)}</span>
-          <button onclick="${handler}" class="w-11 h-6 rounded-full p-0.5 transition shrink-0 flex items-center ${checked ? 'justify-start' : 'justify-end'}"
-            style="background: ${checked ? 'var(--primary)' : 'rgba(100,116,139,0.45)'};">
-            <span class="w-5 h-5 rounded-full bg-white shadow"></span>
-          </button>
-        </div>
-      `;
+      return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl" style="background: var(--bg-surface-2);">
+        <span class="font-bold">${escapeHtml(title)}</span>
+        <button type="button" onclick="${handler}" class="w-11 h-6 rounded-full p-0.5 transition shrink-0 flex items-center ${checked ? 'justify-start' : 'justify-end'}"
+          style="background: ${checked ? 'var(--primary)' : 'rgba(100,116,139,0.45)'};"><span class="w-5 h-5 rounded-full bg-white shadow"></span></button>
+      </div>`;
     }
 
-    function toggleBoolPref(key) {
-      state[key] = !state[key];
-      saveState(); applyPrefs(); render(); toast('تم تحديث الإعداد');
-    }
-    function toggleLanguage() {
-      state.lang = state.lang === 'ar' ? 'en' : 'ar';
-      saveState(); applyPrefs(); render();
-    }
+    function toggleBoolPref(key) { state[key] = !state[key]; saveState(); applyPrefs(); render(); }
+    function toggleLanguage() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; saveState(); applyPrefs(); render(); }
     function saveDbSettings() {
       state.apiUrl = document.getElementById('set-api-url').value.trim() || DEFAULT_WORKER_URL;
       state.apiToken = document.getElementById('set-api-token').value.trim();
       getActiveDb().endpoint = state.apiUrl;
       saveState(); toast('تم حفظ إعدادات القاعدة');
     }
-    function quickSwitchDb(dbId) {
-      if (dbId === state.activeDbId) return;
-      openMigrateModal(dbId);
-    }
-    function resetAllData() {
-      showModal(`
-        <h3 class="font-extrabold text-sm mb-2">تأكيد إعادة الضبط</h3>
-        <p class="text-xs mb-3" style="color: var(--text-muted);">سيتم استعادة الإعدادات الافتراضية بالثيم الأزرق التقني.</p>
-        <div class="flex gap-2">
-          <button onclick="confirmReset()" class="flex-1 py-2 rounded-xl text-xs font-bold text-white" style="background: var(--danger);">نعم، أعد الضبط</button>
-          <button onclick="closeOverlayWithHistory('modal')" class="px-4 py-2 rounded-xl text-xs font-bold" style="background: var(--bg-surface-2);">إلغاء</button>
-        </div>
-      `);
-    }
-    function confirmReset() {
-      state = getInitialState(); saveState(); applyPrefs(); hideModalDom();
-      navigate('home', null, true); toast('تمت إعادة الضبط');
+    function resetToZero() {
+      state = getCleanState();
+      saveState(); applyPrefs(); navigate('home', null, true);
+      toast('تم تصفير التطبيق بالكامل');
     }
 
-    // =====================================================================
-    // OVERLAYS (Integrated with Android Back Button History)
-    // =====================================================================
+    // OVERLAYS
     function toggleNotifications() {
       if (notifOpen) { closeOverlayWithHistory('notif'); return; }
-      notifOpen = true;
-      pushHistory(currentView, selectedAppId, 'notif');
-      const ov = document.getElementById('notif-overlay');
-      ov.classList.remove('hidden');
-      document.getElementById('notif-list').innerHTML = state.notifications.map(n => `
-        <div class="rounded-xl p-2.5 border" style="background: var(--bg-surface-2); border-color: ${n.read ? 'transparent' : 'var(--border-strong)'};">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold">${escapeHtml(n.title)}</span>
-            <span class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(n.time)}</span>
-          </div>
-          <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">${escapeHtml(n.body)}</p>
-        </div>
-      `).join('');
+      notifOpen = true; pushHistory(currentView, selectedAppId, 'notif');
+      document.getElementById('notif-overlay').classList.remove('hidden');
+      document.getElementById('notif-list').innerHTML = state.notifications.length
+        ? state.notifications.map(n => `<div class="rounded-xl p-2.5 border" style="background: var(--bg-surface-2); border-color: ${n.read ? 'transparent' : 'var(--border-strong)'};">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold">${escapeHtml(n.title)}</span><span class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(n.time)}</span></div>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted);">${escapeHtml(n.body)}</p>
+          </div>`).join('')
+        : `<div class="text-center text-xs py-8" style="color: var(--text-muted);">لا توجد إشعارات حالياً.</div>`;
     }
-    function hideNotifDom() {
-      notifOpen = false;
-      document.getElementById('notif-overlay').classList.add('hidden');
-    }
-    function markAllNotificationsRead() {
-      state.notifications.forEach(n => n.read = true);
-      saveState(); updateNotifBadge();
-      document.getElementById('notif-list').querySelectorAll('div.border').forEach(el => el.style.borderColor = 'transparent');
-      toast('تم تحديد الكل كمقروء');
-    }
+    function hideNotifDom() { notifOpen = false; document.getElementById('notif-overlay').classList.add('hidden'); }
+    function markAllNotificationsRead() { state.notifications.forEach(n => n.read = true); saveState(); updateNotifBadge(); toast('تم التحديد كمقروء'); }
 
     function showModal(html) {
-      modalOpen = true;
-      pushHistory(currentView, selectedAppId, 'modal');
+      modalOpen = true; pushHistory(currentView, selectedAppId, 'modal');
       document.getElementById('modal-content').innerHTML = html;
-      const root = document.getElementById('modal-root');
-      root.classList.remove('hidden'); root.classList.add('flex');
+      const root = document.getElementById('modal-root'); root.classList.remove('hidden'); root.classList.add('flex');
     }
-    function hideModalDom() {
-      modalOpen = false;
-      const root = document.getElementById('modal-root');
-      root.classList.add('hidden'); root.classList.remove('flex');
-    }
+    function hideModalDom() { modalOpen = false; const r = document.getElementById('modal-root'); r.classList.add('hidden'); r.classList.remove('flex'); }
     function closeOverlayWithHistory(type) {
       if (type === 'modal') hideModalDom();
       if (type === 'notif') hideNotifDom();
       try { if (history.state && history.state.overlay === type) history.back(); } catch (e) {}
     }
 
-    // Boot
     try { history.replaceState({ view: 'home', appId: null, overlay: null }, '', '#home'); } catch (e) {}
-    applyPrefs();
-    render();
+    applyPrefs(); render();
   </script>
 </body>
 </html>
