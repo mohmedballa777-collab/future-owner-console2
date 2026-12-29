@@ -361,6 +361,8 @@
         ],
         apps: [],
         news: [],
+        yamenActive: true,
+        agentChat: [],
         agents: [],
         approvals: [],
         sessions: [],
@@ -630,7 +632,7 @@
       const cards = [
         { id: 'apps',      title: 'التطبيقات',             sub: `${activeApps} نشط`,      icon: 'apps',      badge: `${state.apps.length}` },
         { id: 'media',     title: 'المركز الإعلامي',       sub: `بث الإشعارات`,           icon: 'media',     badge: `${state.news.length}` },
-        { id: 'agents',    title: 'وكلاء منظومة المستقبل', sub: `Yamen • Manus`,          icon: 'agents',    badge: pendingApprovals > 0 ? `${pendingApprovals}` : `${state.agents.length}`, warn: pendingApprovals > 0 },
+        { id: 'agents',    title: 'يامن — الوكيل الموحّد',  sub: `Gemini 2.5 Flash`,       icon: 'agents',    badge: state.yamenActive === false ? 'موقوف' : 'متصل', warn: state.yamenActive === false },
         { id: 'security',  title: 'الأمان والرقابة',       sub: `سجل التدقيق`,            icon: 'security',  badge: `${state.sessions.length}` },
         { id: 'databases', title: 'قواعد البيانات',        sub: `تفعيل ونقل`,             icon: 'databases', badge: `${state.databases.length}` },
         { id: 'settings',  title: 'الإعدادات',             sub: `${THEMES.length} ثيمات`, icon: 'settings',  badge: 'تحكم' }
@@ -1025,58 +1027,206 @@
     }
 
     // =====================================================================
-    // AGENTS VIEW
+    // UNIFIED MASTER AGENT (YAMEN) — Gemini 2.5 Flash + Owner Approval Cards
     // =====================================================================
+    let yamenBusy = false;
+
     function renderAgents() {
-      return `<div class="view-enter space-y-3 pb-3">
-        ${viewHeader('وكلاء منظومة المستقبل', 'أضف Yamen وManus ووكلاءك المتخصصين تحت رقابتك', `<button onclick="openAddAgentModal()" class="btn-primary text-[11px] font-bold px-3 py-1.5 rounded-xl">+ وكيل</button>`)}
-        ${state.agents.length === 0
-          ? emptyCard('لا يوجد وكلاء مضافون حالياً. اضغط «+ وكيل» لإضافة Yamen أو Manus أو استوردهم من قاعدة البيانات.', '+ إضافة وكيل جديد', 'openAddAgentModal()')
-          : `<div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-              ${state.agents.map(ag => `
-                <div class="surface-card rounded-2xl p-2 sm:p-3 flex flex-col items-center text-center gap-1.5">
-                  <div class="icon-3d-wrap w-10 h-10 sm:w-12 sm:h-12">${get3DIcon('agents', 'w-7 h-7 sm:w-8 sm:h-8')}</div>
-                  <div class="text-[10.5px] sm:text-xs font-extrabold truncate w-full">${escapeHtml(ag.name)}</div>
-                  <div class="text-[8.5px] sm:text-[10px] font-bold truncate w-full" style="color: var(--primary);">${escapeHtml(ag.role)}</div>
-                  <button onclick="toggleAgentKillSwitch('${ag.id}')" class="mt-auto w-full text-[9px] font-bold py-1.5 rounded-lg border"
-                    style="background: var(--bg-surface-2); border-color: ${ag.status === 'stopped' ? 'var(--primary)' : 'var(--danger)'}; color: ${ag.status === 'stopped' ? 'var(--primary)' : 'var(--danger)'};">
-                    ${ag.status === 'stopped' ? 'تفعيل' : 'إيقاف'}
-                  </button>
-                </div>
-              `).join('')}
-            </div>`
-        }
+      const chat = Array.isArray(state.agentChat) ? state.agentChat : [];
+      const active = state.yamenActive !== false;
+      return `<div class="view-enter flex flex-col gap-2.5 h-full min-h-0 pb-1">
+        ${viewHeader('يامن — الوكيل الموحّد', 'يدير المنظومة عبر Gemini 2.5 Flash بموافقة المالك', `
+          <button onclick="toggleYamen()" class="text-[10.5px] font-bold px-3 py-1.5 rounded-xl border shrink-0"
+            style="background: var(--bg-surface-2); border-color: ${active ? 'var(--danger)' : 'var(--primary)'}; color: ${active ? 'var(--danger)' : 'var(--primary)'};">
+            ${active ? 'إيقاف فوري' : 'تفعيل يامن'}
+          </button>
+        `)}
+
+        <!-- Quick Status Strip -->
+        <div class="shrink-0 flex items-center justify-between gap-2 px-3 py-2 rounded-xl surface-card text-[11px]">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: ${active ? '#10b981' : 'var(--danger)'};"></span>
+            <span class="font-extrabold">${active ? 'يامن جاهز ومرتبط بقاعدة D1' : 'يامن موقوف مؤقتاً'}</span>
+          </div>
+          <button onclick="clearYamenChat()" class="text-[10px] font-bold opacity-70 hover:opacity-100">مسح المحادثة</button>
+        </div>
+
+        <!-- Conversation Feed -->
+        <div id="yamen-feed" class="flex-1 min-h-[200px] overflow-y-auto space-y-2.5 px-0.5 py-1">
+          ${chat.length === 0 ? `
+            <div class="surface-card rounded-2xl p-5 text-center space-y-2">
+              <div class="icon-3d-wrap w-14 h-14 mx-auto">${get3DIcon('agents', 'w-9 h-9')}</div>
+              <div class="text-sm font-black">أهلاً بك، أنا يامن</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-muted);">
+                أقدر أحلل بيانات منظومة المستقبل من D1، أكتب لك مسودات الإشعارات، أو أقترح إيقاف/تشغيل أي تطبيق — وما أنفّذ أي تغيير حساس إلا بعد ما تضغط <strong>اعتماد وتنفيذ</strong>.
+              </p>
+            </div>
+          ` : chat.map(m => renderChatBubble(m)).join('')}
+          ${yamenBusy ? `<div class="surface-card rounded-2xl p-3 text-xs font-bold flex items-center gap-2" style="color: var(--primary);"><span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--primary);"></span><span>يامن يفكّر ويقرأ بيانات D1...</span></div>` : ''}
+        </div>
+
+        <!-- Quick Prompt Chips -->
+        <div class="shrink-0 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" onclick="quickYamen('اديني ملخص شامل عن حالة التطبيقات والعمليات في المنظومة')" class="shrink-0 text-[10.5px] font-bold px-2.5 py-1.5 rounded-full badge-theme">ملخص المنظومة</button>
+          <button type="button" onclick="quickYamen('راجع سجل التدقيق والأمان ونبّهني لو في ملاحظات')" class="shrink-0 text-[10.5px] font-bold px-2.5 py-1.5 rounded-full badge-theme">مراجعة الأمان</button>
+          <button type="button" onclick="quickYamen('اقترح نص إشعار عام ومرتب لجميع مستخدمي المنظومة')" class="shrink-0 text-[10.5px] font-bold px-2.5 py-1.5 rounded-full badge-theme">مسودة إشعار</button>
+        </div>
+
+        <!-- Command Input -->
+        <form onsubmit="sendToYamen(event)" class="shrink-0 flex items-center gap-2">
+          <input id="yamen-input" ${!active || yamenBusy ? 'disabled' : ''} class="input-field flex-1 rounded-xl px-3 py-2.5 text-xs sm:text-sm" placeholder="${active ? 'اكتب أمرك ليامن...' : 'فعّل يامن أولاً'}" />
+          <button type="submit" ${!active || yamenBusy ? 'disabled' : ''} class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">إرسال</button>
+        </form>
       </div>`;
     }
 
-    function toggleAgentKillSwitch(id) {
-      const ag = state.agents.find(a => a.id === id); if (!ag) return;
-      ag.status = ag.status === 'stopped' ? 'active' : 'stopped';
-      addLog('المالك', `${ag.status === 'stopped' ? 'إيقاف' : 'تفعيل'} ${ag.name}`, 'الوكلاء', ag.status === 'stopped' ? 'danger' : 'success');
-      syncWrite('/api/agents', 'POST', ag);
+    function renderChatBubble(m) {
+      if (m.role === 'owner') {
+        return `<div class="flex justify-start">
+          <div class="rounded-2xl px-3.5 py-2.5 max-w-[85%] text-xs font-bold text-white shadow-sm" style="background: var(--primary);">
+            ${escapeHtml(m.text)}
+          </div>
+        </div>`;
+      }
+      const action = m.suggestedAction;
+      let actionHtml = '';
+      if (action && action.type && m.actionStatus !== 'done' && m.actionStatus !== 'rejected') {
+        const desc = action.type === 'toggle_app'
+          ? `${action.status === 'paused' ? 'إيقاف' : 'تشغيل'} تطبيق "${action.appName || action.appId}"`
+          : action.type === 'broadcast'
+          ? `بث إشعار (${action.priority || 'normal'}): "${action.title}"`
+          : 'إجراء مقترح';
+        actionHtml = `
+          <div class="mt-2 p-2.5 rounded-xl border space-y-2" style="background: var(--bg-surface-2); border-color: var(--warn);">
+            <div class="text-[11px] font-extrabold">طلب اعتماد المالك: ${escapeHtml(desc)}</div>
+            <div class="flex gap-2">
+              <button onclick="approveYamenAction('${m.id}')" class="btn-primary flex-1 py-1.5 rounded-lg text-[11px] font-bold">اعتماد وتنفيذ</button>
+              <button onclick="rejectYamenAction('${m.id}')" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold text-white" style="background: var(--danger);">رفض</button>
+            </div>
+          </div>`;
+      } else if (m.actionStatus === 'done') {
+        actionHtml = `<div class="mt-2 text-[10.5px] font-bold px-2.5 py-1 rounded-lg badge-theme inline-block">تم الاعتماد والتنفيذ في D1 ✓</div>`;
+      } else if (m.actionStatus === 'rejected') {
+        actionHtml = `<div class="mt-2 text-[10.5px] font-bold px-2.5 py-1 rounded-lg inline-block" style="background: rgba(228,30,63,0.12); color: var(--danger);">تم رفض الإجراء</div>`;
+      }
+
+      return `<div class="flex justify-end">
+        <div class="surface-card rounded-2xl p-3 max-w-[92%] text-xs leading-relaxed">
+          <div class="text-[10px] font-extrabold mb-1" style="color: var(--primary);">يامن • ${escapeHtml(m.time || '')}</div>
+          <div class="whitespace-pre-line">${escapeHtml(m.text)}</div>
+          ${actionHtml}
+        </div>
+      </div>`;
+    }
+
+    function toggleYamen() {
+      state.yamenActive = !(state.yamenActive !== false);
+      addLog('المالك', state.yamenActive ? 'تفعيل الوكيل يامن' : 'إيقاف فوري للوكيل يامن', 'يامن', state.yamenActive ? 'success' : 'danger');
       saveState(); render();
     }
 
-    function openAddAgentModal() {
-      showModal(`<h3 class="font-extrabold text-sm mb-3">إضافة وكيل ذكاء اصطناعي</h3>
-        <form onsubmit="submitNewAgent(event)" class="space-y-2.5 text-xs">
-          <input id="new-ag-name" required class="input-field w-full rounded-xl px-3 py-2" placeholder="اسم الوكيل (مثلاً: Yamen أو Manus)" />
-          <input id="new-ag-role" required class="input-field w-full rounded-xl px-3 py-2" placeholder="الدور (المنسق العام / الذراع التنفيذي)" />
-          <div class="flex gap-2 pt-1">
-            <button type="submit" class="btn-primary flex-1 py-2 rounded-xl font-bold">إضافة</button>
-            <button type="button" onclick="closeOverlayWithHistory('modal')" class="px-4 py-2 rounded-xl font-bold" style="background: var(--bg-surface-2);">إلغاء</button>
-          </div>
-        </form>`);
+    function clearYamenChat() {
+      state.agentChat = [];
+      saveState(); render();
     }
-    function submitNewAgent(e) {
+
+    function quickYamen(text) {
+      const input = document.getElementById('yamen-input');
+      if (input) { input.value = text; }
+      sendToYamen({ preventDefault() {} }, text);
+    }
+
+    async function sendToYamen(e, overrideText = null) {
       e.preventDefault();
-      const name = document.getElementById('new-ag-name').value.trim();
-      const role = document.getElementById('new-ag-role').value.trim();
-      const newAg = { id: 'ag-' + Date.now(), name, role, status: 'active' };
-      state.agents.push(newAg);
-      addLog('المالك', `إضافة وكيل: ${name}`, 'الوكلاء', 'success');
-      syncWrite('/api/agents', 'POST', newAg);
-      saveState(); closeOverlayWithHistory('modal'); render();
+      if (state.yamenActive === false || yamenBusy) return;
+      const input = document.getElementById('yamen-input');
+      const task = (overrideText || (input ? input.value : '')).trim();
+      if (!task) return;
+      if (input) input.value = '';
+
+      if (!Array.isArray(state.agentChat)) state.agentChat = [];
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.agentChat.push({ id: 'm-' + Date.now(), role: 'owner', text: task, time });
+      yamenBusy = true;
+      saveState(); render();
+
+      try {
+        const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+        const res = await fetch(`${apiBase}/api/agent-run`, {
+          method: 'POST', headers, body: JSON.stringify({ task })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        const r = data.result || {};
+        state.agentChat.push({
+          id: 'y-' + Date.now(),
+          role: 'yamen',
+          text: r.reply || r.yamenPlan || 'تمت مراجعة طلبك.',
+          suggestedAction: r.suggestedAction || null,
+          actionStatus: 'pending',
+          time
+        });
+      } catch (err) {
+        state.agentChat.push({
+          id: 'e-' + Date.now(),
+          role: 'yamen',
+          text: 'تعذر تشغيل يامن حالياً: ' + (err.message || 'تأكد من إضافة GEMINI_API_KEY وتحديث كود الـ Worker.'),
+          time
+        });
+      } finally {
+        yamenBusy = false;
+        saveState(); render();
+        const feed = document.getElementById('yamen-feed');
+        if (feed) feed.scrollTop = feed.scrollHeight;
+      }
+    }
+
+    async function approveYamenAction(msgId) {
+      const msg = (state.agentChat || []).find(m => m.id === msgId);
+      if (!msg || !msg.suggestedAction) return;
+      const act = msg.suggestedAction;
+
+      if (act.type === 'toggle_app') {
+        const app = state.apps.find(a => a.id === act.appId);
+        if (app) {
+          app.status = act.status === 'paused' ? 'paused' : 'active';
+          await syncWrite('/api/apps', 'POST', app);
+          addLog('يامن (بموافقة المالك)', `${app.status === 'paused' ? 'إيقاف' : 'تشغيل'} ${app.name}`, app.id, 'success');
+          toast(`تم تنفيذ أمر يامن: ${app.status === 'paused' ? 'إيقاف' : 'تشغيل'} ${app.name}`);
+        } else {
+          toast('لم يتم العثور على التطبيق بالمعرّف المطلوب', 'warn');
+        }
+      } else if (act.type === 'broadcast') {
+        const now = new Date();
+        const date = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        const payload = {
+          id: 'news-' + Date.now(),
+          title: act.title || 'إشعار من منظومة المستقبل',
+          body: act.body || '',
+          targets: act.targets || 'all',
+          priority: act.priority || 'normal',
+          date,
+          author: 'يامن (بموافقة المالك)'
+        };
+        state.news.unshift(payload);
+        await syncWrite('/api/broadcast', 'POST', payload);
+        addLog('يامن (بموافقة المالك)', `بث إشعار: ${payload.title}`, payload.targets === 'all' ? 'الكل' : String(payload.targets), 'info');
+        toast('تم اعتماد الإشعار وبثه للتطبيقات!');
+      }
+
+      msg.actionStatus = 'done';
+      saveState(); render();
+    }
+
+    function rejectYamenAction(msgId) {
+      const msg = (state.agentChat || []).find(m => m.id === msgId);
+      if (!msg) return;
+      msg.actionStatus = 'rejected';
+      addLog('المالك', 'رفض إجراء مقترح من يامن', 'يامن', 'warn');
+      saveState(); render();
     }
 
     // =====================================================================
