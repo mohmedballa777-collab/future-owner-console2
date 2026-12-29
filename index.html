@@ -632,7 +632,7 @@
       const cards = [
         { id: 'apps',      title: 'التطبيقات',             sub: `${activeApps} نشط`,      icon: 'apps',      badge: `${state.apps.length}` },
         { id: 'media',     title: 'المركز الإعلامي',       sub: `بث الإشعارات`,           icon: 'media',     badge: `${state.news.length}` },
-        { id: 'agents',    title: 'يامن — الوكيل الموحّد',  sub: `Gemini 2.5 Flash`,       icon: 'agents',    badge: state.yamenActive === false ? 'موقوف' : 'متصل', warn: state.yamenActive === false },
+        { id: 'agents',    title: 'يامن — الوكيل الموحّد',  sub: `Gemini 3.5 Flash-Lite`,       icon: 'agents',    badge: state.yamenActive === false ? 'موقوف' : 'متصل', warn: state.yamenActive === false },
         { id: 'security',  title: 'الأمان والرقابة',       sub: `سجل التدقيق`,            icon: 'security',  badge: `${state.sessions.length}` },
         { id: 'databases', title: 'قواعد البيانات',        sub: `تفعيل ونقل`,             icon: 'databases', badge: `${state.databases.length}` },
         { id: 'settings',  title: 'الإعدادات',             sub: `${THEMES.length} ثيمات`, icon: 'settings',  badge: 'تحكم' }
@@ -826,7 +826,7 @@
       addLog('المالك', `حذف تطبيق ${app.name}`, id, 'danger');
       try {
         const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
-        fetch(`${apiBase}/api/apps?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+        syncWrite('/api/apps?id=' + encodeURIComponent(id), 'DELETE', null);
       } catch (err) {}
       saveState(); toast('تم حذف التطبيق'); navigate('apps', null, true);
     }
@@ -1027,7 +1027,7 @@
     }
 
     // =====================================================================
-    // UNIFIED MASTER AGENT (YAMEN) — Gemini 2.5 Flash + Owner Approval Cards
+    // UNIFIED MASTER AGENT (YAMEN) — Gemini 3.5 Flash-Lite + Owner Approval Cards
     // =====================================================================
     let yamenBusy = false;
 
@@ -1035,7 +1035,7 @@
       const chat = Array.isArray(state.agentChat) ? state.agentChat : [];
       const active = state.yamenActive !== false;
       return `<div class="view-enter flex flex-col gap-2.5 h-full min-h-0 pb-1">
-        ${viewHeader('يامن — الوكيل الموحّد', 'يدير المنظومة عبر Gemini 2.5 Flash بموافقة المالك', `
+        ${viewHeader('يامن — الوكيل الموحّد', 'يدير المنظومة عبر Gemini 3.5 Flash-Lite بموافقة المالك', `
           <button onclick="toggleYamen()" class="text-[10.5px] font-bold px-3 py-1.5 rounded-xl border shrink-0"
             style="background: var(--bg-surface-2); border-color: ${active ? 'var(--danger)' : 'var(--primary)'}; color: ${active ? 'var(--danger)' : 'var(--primary)'};">
             ${active ? 'إيقاف فوري' : 'تفعيل يامن'}
@@ -1091,10 +1091,17 @@
       const action = m.suggestedAction;
       let actionHtml = '';
       if (action && action.type && m.actionStatus !== 'done' && m.actionStatus !== 'rejected') {
+        const targetLabel = action.targets === 'all' || !action.targets
+          ? 'الكل'
+          : Array.isArray(action.targets) ? action.targets.join(', ') : String(action.targets);
         const desc = action.type === 'toggle_app'
           ? `${action.status === 'paused' ? 'إيقاف' : 'تشغيل'} تطبيق "${action.appName || action.appId}"`
           : action.type === 'broadcast'
-          ? `بث إشعار (${action.priority || 'normal'}): "${action.title}"`
+          ? `بث إشعار (${action.priority || 'normal'}) إلى [${targetLabel}]: "${action.title}"`
+          : action.type === 'delete_broadcast'
+          ? `حذف الإشعار "${action.title || action.id}"`
+          : action.type === 'force_reload'
+          ? `إعادة تحميل عن بُعد (Force Reload): "${action.appName || action.appId || 'كل التطبيقات'}"`
           : 'إجراء مقترح';
         actionHtml = `
           <div class="mt-2 p-2.5 rounded-xl border space-y-2" style="background: var(--bg-surface-2); border-color: var(--warn);">
@@ -1215,6 +1222,17 @@
         await syncWrite('/api/broadcast', 'POST', payload);
         addLog('يامن (بموافقة المالك)', `بث إشعار: ${payload.title}`, payload.targets === 'all' ? 'الكل' : String(payload.targets), 'info');
         toast('تم اعتماد الإشعار وبثه للتطبيقات!');
+      } else if (act.type === 'delete_broadcast') {
+        if (!act.id) { toast('معرّف الإشعار غير متوفر', 'warn'); return; }
+        state.news = state.news.filter(n => n.id !== act.id);
+        await syncWrite('/api/broadcast?id=' + encodeURIComponent(act.id), 'DELETE', null);
+        addLog('يامن (بموافقة المالك)', `حذف إشعار: ${act.title || act.id}`, act.id, 'info');
+        toast('تم حذف الإشعار من D1!');
+      } else if (act.type === 'force_reload') {
+        const targetApp = act.appId || 'all';
+        await syncWrite('/api/force-reload', 'POST', { appId: targetApp });
+        addLog('يامن (بموافقة المالك)', 'إرسال أمر إعادة تحميل (Force Reload)', act.appName || targetApp, 'warn');
+        toast(`تم إرسال أمر Force Reload إلى ${act.appName || targetApp}`);
       }
 
       msg.actionStatus = 'done';
@@ -1350,7 +1368,7 @@
 
     function renderSettings() {
       const globalSnippet = `<!-- ضع هذا السطر في أي تطبيق تابع لمنظومة المستقبل -->
-<script src="${(state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '')}/future-notify.js" data-app-id="APP_ID" data-api="${(state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '')}"><\/script>`;
+<script src="${(state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '')}/future-connect.js" data-app="APP_ID"><\/script>`;
 
       return `<div class="view-enter space-y-2 pb-3">
         ${viewHeader('الإعدادات', 'جميع الشرائط قابلة للطي وتغلق بالكامل افتراضياً')}
@@ -1367,7 +1385,7 @@
               ${state.databases.map(d => `<option value="${d.id}" ${d.id === state.activeDbId ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
             </select>
             <input id="set-api-url" value="${escapeHtml(state.apiUrl)}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="Worker API URL" />
-            <input id="set-api-token" type="password" value="${escapeHtml(state.apiToken)}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="API Token (اختياري)" />
+            <input id="set-api-token" type="password" value="${escapeHtml(state.apiToken)}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="رمز المالك OWNER_TOKEN (اختياري)" />
             <div class="flex gap-2">
               <button onclick="saveDbSettings()" class="btn-primary flex-1 py-2 rounded-xl font-bold">حفظ</button>
               <button onclick="activateAndImportDatabase(state.activeDbId)" class="flex-1 py-2 rounded-xl font-bold badge-theme">تفعيل واستيراد</button>
@@ -1412,7 +1430,7 @@
 
     function copyGlobalSnippet() {
       const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
-      copyText(`<script src="${apiBase}/future-notify.js" data-app-id="APP_ID" data-api="${apiBase}"><\/script>`, 'تم نسخ كود الربط العام!');
+      copyText(`<script src="${apiBase}/future-connect.js" data-app="APP_ID"><\/script>`, 'تم نسخ كود الربط العام!');
     }
 
     function themeCardHtml(t) {
