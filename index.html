@@ -374,6 +374,7 @@
     let state = loadState();
     let currentView = 'home';
     let selectedAppId = null;
+    let selectedAppSubView = null;
     let pendingAppIconData = ''; // Stores uploaded icon base64 temporarily during modal
 
     function loadState() {
@@ -402,28 +403,45 @@
     let modalOpen = false;
     let notifOpen = false;
 
-    function pushHistory(view, appId = null, overlay = null) {
-      try { history.pushState({ view, appId, overlay }, '', `#${view}${appId ? '/' + appId : ''}`); } catch (e) {}
+    function pushHistory(view, appId = null, overlay = null, subView = null) {
+      try { history.pushState({ view, appId, overlay, subView }, '', `#${view}${appId ? '/' + appId : ''}${subView ? '/' + subView : ''}`); } catch (e) {}
     }
 
     window.addEventListener('popstate', (event) => {
       if (modalOpen) { hideModalDom(); return; }
       if (notifOpen) { hideNotifDom(); return; }
       const st = event.state;
-      if (st && st.view) { currentView = st.view; selectedAppId = st.appId || null; }
-      else if (currentView === 'app-detail') { currentView = 'apps'; selectedAppId = null; }
-      else { currentView = 'home'; selectedAppId = null; }
+      if (st && st.view) {
+        currentView = st.view;
+        selectedAppId = st.appId || null;
+        selectedAppSubView = st.subView || null;
+      } else if (currentView === 'app-detail' && selectedAppSubView) {
+        selectedAppSubView = null;
+      } else if (currentView === 'app-detail') {
+        currentView = 'apps'; selectedAppId = null; selectedAppSubView = null;
+      } else {
+        currentView = 'home'; selectedAppId = null; selectedAppSubView = null;
+      }
       render();
     });
 
-    function navigate(view, appId = null, skipHistory = false) {
-      if (view === currentView && appId === selectedAppId) return;
-      currentView = view; selectedAppId = appId;
-      if (!skipHistory) pushHistory(view, appId);
+    function navigate(view, appId = null, skipHistory = false, subView = null) {
+      if (view === currentView && appId === selectedAppId && subView === selectedAppSubView) return;
+      currentView = view; selectedAppId = appId; selectedAppSubView = subView;
+      if (!skipHistory) pushHistory(view, appId, null, subView);
       render();
     }
 
+    function openAppSubView(appId, subView) {
+      navigate('app-detail', appId, false, subView);
+    }
+
     function goBack() {
+      if (currentView === 'app-detail' && selectedAppSubView) {
+        selectedAppSubView = null;
+        render();
+        return;
+      }
       if (history.length > 1) history.back();
       else navigate(currentView === 'app-detail' ? 'apps' : 'home', null, true);
     }
@@ -608,12 +626,18 @@
       if (currentView === 'home') {
         main.className = 'relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-5 py-2 overflow-hidden flex flex-col';
         main.innerHTML = renderHome();
+      } else if (currentView === 'agents') {
+        main.className = 'relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-5 py-2 overflow-hidden flex flex-col min-h-0';
+        main.innerHTML = renderAgents();
+        requestAnimationFrame(() => {
+          const feed = document.getElementById('yamen-feed');
+          if (feed) feed.scrollTop = feed.scrollHeight;
+        });
       } else {
         main.className = 'relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-5 py-2.5 overflow-y-auto flex flex-col';
         if (currentView === 'apps') main.innerHTML = renderApps();
         else if (currentView === 'app-detail') main.innerHTML = renderAppDetail(selectedAppId);
         else if (currentView === 'media') main.innerHTML = renderMedia();
-        else if (currentView === 'agents') main.innerHTML = renderAgents();
         else if (currentView === 'security') main.innerHTML = renderSecurity();
         else if (currentView === 'databases') main.innerHTML = renderDatabases();
         else if (currentView === 'settings') main.innerHTML = renderSettings();
@@ -761,51 +785,465 @@
 
     function getEmbedSnippetForApp(appId) {
       const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
-      return `<!-- ضع هذا السطر قبل </body> داخل تطبيقك لعرض رسائل المالك في الأعلى لجميع المستخدمين -->
-<script src="${apiBase}/future-notify.js" data-app-id="${appId}" data-api="${apiBase}"><\/script>`;
+      return `<!-- ضع هذا السطر قبل </body> داخل تطبيقك للربط مع لوحة المالك (الإشعارات + الصيانة + النبض + Force Reload) -->
+<script src="${apiBase}/future-connect.js" data-app="${appId}"><\/script>`;
+    }
+
+    let appCompanySearch = '';
+
+    function formatLastSeen(iso) {
+      if (!iso) return 'لا توجد نبضة';
+      const mins = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+      if (Number.isNaN(mins) || mins < 0) return 'الآن';
+      if (mins < 1) return 'الآن';
+      if (mins < 60) return `منذ ${mins} د`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `منذ ${hrs} س`;
+      return `منذ ${Math.floor(hrs / 24)} ي`;
     }
 
     function renderAppDetail(id) {
       const app = state.apps.find(a => a.id === id);
       if (!app) return renderApps();
+      if (selectedAppSubView) return renderAppSubView(app, selectedAppSubView);
+
       const appNews = state.news.filter(n => n.targets === 'all' || (Array.isArray(n.targets) && n.targets.includes(app.id)));
-      const snippet = getEmbedSnippetForApp(app.id);
+      const companies = Array.isArray(app.companies) ? app.companies : [];
+      const companiesCount = companies.length || Number(app.companiesCount) || 0;
+      const usersCount = Number(app.users) || 0;
+      const sessionsCount = Number(app.opsToday) || 0;
+      const active = app.status === 'active';
 
-      return `<div class="view-enter space-y-3 pb-3">
-        ${viewHeader(app.name, `المعرف: ${app.id} • ${app.version || 'v1.0'}`, `
-          <div class="flex gap-1.5">
-            <button onclick="toggleAppStatus('${app.id}')" class="badge-theme text-[11px] font-bold px-2.5 py-1.5 rounded-xl">${app.status === 'active' ? 'إيقاف' : 'تشغيل'}</button>
-            <button onclick="deleteApp('${app.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl text-white" style="background: var(--danger);">حذف</button>
+      const cards = [
+        // Row 1: التشغيل والمتعددين
+        { emoji: '🚀', label: 'فتح التطبيق', action: `openLiveApp('${app.id}')`, tone: 'primary' },
+        { emoji: '🏢', label: 'الشركات', action: `openAppSubView('${app.id}','companies')` },
+        { emoji: '👥', label: 'المستخدمون', action: `openAppSubView('${app.id}','users')` },
+        { emoji: '🛡️', label: 'الصلاحيات', action: `openAppSubView('${app.id}','roles')` },
+        // Row 2: المتابعة والتواصل
+        { emoji: '🔔', label: 'الإشعارات', action: `openAppSubView('${app.id}','notifications')` },
+        { emoji: '📊', label: 'التقارير', action: `openAppSubView('${app.id}','reports')` },
+        { emoji: '🎧', label: 'الدعم الفني', action: `openAppSubView('${app.id}','support')` },
+        { emoji: '📡', label: 'مراقبة النظام', action: `openAppSubView('${app.id}','monitor')` },
+        // Row 3: الأمان والتحكم عن بُعد
+        { emoji: '📋', label: 'سجل الأمان', action: `openAppSubView('${app.id}','logs')` },
+        { emoji: '🚨', label: 'الحماية والطوارئ', action: `openAppSubView('${app.id}','security')` },
+        { emoji: '🔄', label: 'إعادة تحميل', action: `triggerAppForceReload('${app.id}')` },
+        { emoji: '🤖', label: 'اسأل يامن', action: `askYamenAboutApp('${app.id}')` },
+        // Row 4: الإعداد والتطوير
+        { emoji: '💾', label: 'النسخ والاستعادة', action: `exportAppBackup('${app.id}')` },
+        { emoji: '🔌', label: 'الإصدارات والربط', action: `openAppSubView('${app.id}','connect')` },
+        { emoji: '⚙️', label: 'إعدادات التطبيق', action: `openAppSubView('${app.id}','settings')` },
+        { emoji: '🗃️', label: 'أرشفة / حذف', action: `openArchiveDeleteModal('${app.id}')`, tone: 'danger' }
+      ];
+
+      return `<div class="view-enter flex flex-col gap-2.5 pb-4">
+        <!-- Top Branded App Dashboard Header -->
+        <div class="rounded-2xl p-3.5 text-white shadow-md relative overflow-hidden"
+          style="background: linear-gradient(135deg, var(--primary) 0%, #0f4fb8 100%);">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <button onclick="navigate('apps')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold" style="background: rgba(255,255,255,0.18);">← التطبيقات</button>
+            <span class="px-2.5 py-1 rounded-full text-[10.5px] font-extrabold" style="background: ${active ? 'rgba(16,185,129,0.28)' : 'rgba(228,30,63,0.45)'};">
+              ${active ? '● نشط' : '● موقوف / صيانة'}
+            </span>
           </div>
-        `)}
+          <div class="flex items-center gap-3">
+            ${renderAppIconHtml(app, 'w-12 h-12 shrink-0 ring-2 ring-white/40')}
+            <div class="min-w-0 flex-1">
+              <div class="text-base font-black leading-tight truncate">${escapeHtml(app.name)}</div>
+              <div class="text-[11px] opacity-90 truncate mt-0.5">${escapeHtml(app.category || 'عام')} • ${escapeHtml(app.version || 'v1.0')} • ${escapeHtml(app.id)}</div>
+            </div>
+          </div>
+        </div>
 
-        <!-- Live Top-Bar Notification Preview for this App -->
+        <!-- 4 KPI Row (mirrors classic Owner Console) -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <div class="surface-card rounded-xl p-2 text-center">
+            <div class="text-[10px] mb-0.5">🏢</div>
+            <div class="text-sm font-black leading-none">${companiesCount}</div>
+            <div class="text-[9px] font-bold mt-1 truncate" style="color: var(--text-muted);">الشركات</div>
+          </div>
+          <div class="surface-card rounded-xl p-2 text-center">
+            <div class="text-[10px] mb-0.5">${active ? '🟢' : '🔴'}</div>
+            <div class="text-xs font-black leading-none">${active ? 'نشط' : 'موقوف'}</div>
+            <div class="text-[9px] font-bold mt-1 truncate" style="color: var(--text-muted);">${escapeHtml(formatLastSeen(app.lastSeen))}</div>
+          </div>
+          <div class="surface-card rounded-xl p-2 text-center">
+            <div class="text-[10px] mb-0.5">👥</div>
+            <div class="text-sm font-black leading-none">${usersCount}</div>
+            <div class="text-[9px] font-bold mt-1 truncate" style="color: var(--text-muted);">المستخدمون</div>
+          </div>
+          <div class="surface-card rounded-xl p-2 text-center">
+            <div class="text-[10px] mb-0.5">⚡</div>
+            <div class="text-sm font-black leading-none">${sessionsCount}</div>
+            <div class="text-[9px] font-bold mt-1 truncate" style="color: var(--text-muted);">العمليات</div>
+          </div>
+        </div>
+
         ${appNews.length ? `
-          <div class="rounded-xl px-3 py-2 text-white text-xs flex items-center justify-between gap-2 shadow"
+          <div class="rounded-xl px-3 py-1.5 text-white text-[11px] flex items-center gap-2 shadow-sm"
             style="background: ${appNews[0].priority === 'urgent' ? 'var(--danger)' : appNews[0].priority === 'important' ? 'var(--warn)' : 'var(--primary)'};">
-            <div class="truncate"><strong>🔔 إشعار أعلى التطبيق:</strong> ${escapeHtml(appNews[0].title)} — ${escapeHtml(appNews[0].body)}</div>
+            <span class="truncate"><strong>🔔</strong> ${escapeHtml(appNews[0].title)} — ${escapeHtml(appNews[0].body)}</span>
           </div>
         ` : ''}
 
-        <div class="surface-card rounded-2xl p-3.5 flex items-center gap-3">
-          ${renderAppIconHtml(app, 'w-14 h-14')}
-          <div class="min-w-0 flex-1 text-xs space-y-0.5">
-            <div class="font-black text-sm truncate">${escapeHtml(app.name)}</div>
-            <div style="color: var(--text-muted);">التصنيف: ${escapeHtml(app.category || 'عام')} • المستخدمون: ${app.users || 0}</div>
-            <div class="truncate" style="color: var(--primary);">${escapeHtml(app.url || '—')}</div>
-          </div>
+        <!-- Balanced 4 x 4 Control Grid (16 cards, 4 per row) -->
+        <div class="grid grid-cols-4 gap-2">
+          ${cards.map(c => `
+            <button type="button" onclick="${c.action}"
+              class="surface-card rounded-2xl px-1.5 py-3 flex flex-col items-center justify-center gap-1.5 text-center active:scale-95 transition border"
+              style="min-height: 82px; ${c.tone === 'primary' ? 'border-color: var(--primary); box-shadow: 0 4px 12px var(--glow);' : c.tone === 'danger' ? 'border-color: rgba(228,30,63,0.35);' : 'border-color: var(--border-soft);'}">
+              <span class="text-xl leading-none">${c.emoji}</span>
+              <span class="text-[9.5px] sm:text-[11px] font-extrabold leading-tight line-clamp-2"
+                style="color: ${c.tone === 'primary' ? 'var(--primary)' : c.tone === 'danger' ? 'var(--danger)' : 'var(--text-main)'};">${escapeHtml(c.label)}</span>
+            </button>
+          `).join('')}
         </div>
 
-        <!-- Drop-in Broadcast Notification Connector -->
-        <div class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold">كود ربط الإشعارات العلوية لهذا التطبيق</h3>
-            <button onclick="copySnippet('${app.id}')" class="btn-primary text-[10.5px] font-bold px-3 py-1 rounded-lg">نسخ الكود</button>
-          </div>
-          <p class="text-[11px]" style="color: var(--text-muted);">أضف هذا السطر في ملف <code>index.html</code> الخاص بتطبيق <strong>${escapeHtml(app.name)}</strong> حتى تصل جميع رسائل المركز الإعلامي في الشريط العلوي لكل مستخدميه تلقائياً.</p>
-          <pre class="rounded-xl p-2.5 text-[10.5px] overflow-x-auto" dir="ltr" style="background: var(--bg-surface-2); color: var(--text-main);">${escapeHtml(snippet)}</pre>
-        </div>
+        <button onclick="navigate('apps')" class="surface-card w-full py-2.5 rounded-xl text-xs font-extrabold">← الرجوع إلى التطبيقات</button>
       </div>`;
+    }
+
+    function renderAppSubView(app, subView) {
+      const backBtn = `<button onclick="selectedAppSubView=null;render();" class="badge-theme text-[11px] font-bold px-2.5 py-1.5 rounded-xl shrink-0">← لوحة ${escapeHtml(app.name)}</button>`;
+      const appNews = state.news.filter(n => n.targets === 'all' || (Array.isArray(n.targets) && n.targets.includes(app.id)));
+      const appLogs = state.auditLogs.filter(l => l.target === app.id || l.target === app.name || String(l.action || '').includes(app.name) || String(l.action || '').includes(app.id));
+      const snippet = getEmbedSnippetForApp(app.id);
+
+      if (subView === 'companies') {
+        const allCompanies = Array.isArray(app.companies) ? app.companies : [];
+        const q = (appCompanySearch || '').trim().toLowerCase();
+        const filtered = q
+          ? allCompanies.filter(c => String(c.name || '').toLowerCase().includes(q) || String(c.manager || '').toLowerCase().includes(q))
+          : allCompanies;
+        const statusText = { active: 'نشطة', suspended: 'معلّقة', readonly: 'مشاهدة فقط', archived: 'مؤرشفة ومفصولة', blocked: 'ممنوع الدخول' };
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('🏢 الشركات', `${app.name} • ${allCompanies.length} شركة`, backBtn)}
+          <div class="flex gap-2">
+            <input value="${escapeHtml(appCompanySearch)}" oninput="appCompanySearch=this.value;render();" class="input-field flex-1 rounded-xl px-3 py-2 text-xs" placeholder="ابحث باسم الشركة أو المدير" />
+            <button onclick="syncAppAdminData('${app.id}')" class="btn-primary px-3 py-2 rounded-xl text-[11px] font-bold shrink-0">تحديث</button>
+          </div>
+          ${filtered.length === 0 ? `
+            <div class="surface-card rounded-2xl p-5 text-center space-y-2 text-xs">
+              <div class="text-2xl">🏢</div>
+              <div class="font-extrabold">${allCompanies.length ? 'لا توجد نتائج مطابقة للبحث' : 'لا توجد شركات مستوردة بعد'}</div>
+              <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);">
+                ${allCompanies.length ? 'جرّب البحث باسم آخر.' : 'اضبط رابط Admin API داخل «إعدادات التطبيق» عشان تُعرض شركات التطبيق تلقائياً مع أزرار التعليق والأرشفة والمشاهدة ومنع الدخول.'}
+              </p>
+              ${!allCompanies.length ? `<button onclick="openAppSubView('${app.id}','settings')" class="btn-primary px-4 py-2 rounded-xl text-[11px] font-bold">فتح إعدادات الربط</button>` : ''}
+            </div>
+          ` : filtered.map(c => `
+            <div class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-black text-sm">${escapeHtml(c.name)}</div>
+                <span class="badge-theme text-[10px] font-bold px-2 py-0.5 rounded-full">${escapeHtml(statusText[c.status] || c.status || 'نشطة')}</span>
+              </div>
+              <div class="space-y-0.5 text-[11px]" style="color: var(--text-muted);">
+                <div>النشاط: ${escapeHtml(c.activity || '—')}</div>
+                <div>المدير: ${escapeHtml(c.manager || '—')}</div>
+                <div>عدد المستخدمين: ${c.users ?? 0}</div>
+                <div>تاريخ الإنشاء: <span dir="ltr">${escapeHtml(c.createdAt || '—')}</span></div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
+                <button onclick="companyAction('${app.id}','${escapeHtml(c.id)}','suspended')" class="py-1.5 px-2 rounded-xl text-[10.5px] font-bold text-white" style="background: var(--warn);">تعليق</button>
+                <button onclick="companyAction('${app.id}','${escapeHtml(c.id)}','archived')" class="py-1.5 px-2 rounded-xl text-[10.5px] font-bold text-white" style="background: #334155;">أرشفة وفصل</button>
+                <button onclick="companyAction('${app.id}','${escapeHtml(c.id)}','readonly')" class="py-1.5 px-2 rounded-xl text-[10.5px] font-bold text-white" style="background: var(--primary);">مشاهدة فقط</button>
+                <button onclick="companyAction('${app.id}','${escapeHtml(c.id)}','blocked')" class="py-1.5 px-2 rounded-xl text-[10.5px] font-bold text-white" style="background: var(--danger);">منع الدخول</button>
+              </div>
+              <div class="text-[10px]" style="color: var(--text-muted);">الأرشفة لا تحذف بيانات الشركة.</div>
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      if (subView === 'users') {
+        const users = Array.isArray(app.usersList) ? app.usersList : [];
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('👥 المستخدمون', `${app.name} • الإجمالي: ${app.users || users.length}`, backBtn)}
+          ${users.length === 0 ? `
+            <div class="surface-card rounded-2xl p-5 text-center space-y-2 text-xs">
+              <div class="text-2xl">👥</div>
+              <div class="font-extrabold">لا توجد قائمة مستخدمين مرتبطة بعد</div>
+              <p class="text-[11px]" style="color: var(--text-muted);">عند ربط Admin API الخاص بتطبيق ${escapeHtml(app.name)} ستظهر قائمة المستخدمين هنا مع أزرار التفعيل والتعطيل وإنهاء الجلسة.</p>
+              <button onclick="syncAppAdminData('${app.id}')" class="btn-primary px-4 py-2 rounded-xl text-[11px] font-bold">تحديث من التطبيق</button>
+            </div>
+          ` : users.map(u => `
+            <div class="surface-card rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">${escapeHtml(u.name || u.email || u.id)}</div>
+                <div class="text-[10.5px]" style="color: var(--text-muted);">${escapeHtml(u.role || 'مستخدم')} • ${escapeHtml(u.company || '—')}</div>
+              </div>
+              <span class="badge-theme text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">${u.status === 'blocked' ? 'محظور' : 'نشط'}</span>
+            </div>
+          `).join('')}
+        </div>`;
+      }
+
+      if (subView === 'roles') {
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('🛡️ الصلاحيات', app.name, backBtn)}
+          <div class="surface-card rounded-2xl p-4 space-y-2 text-xs">
+            <div class="font-extrabold">أدوار الوصول المعتمدة للتطبيق</div>
+            <div class="p-2.5 rounded-xl flex justify-between" style="background: var(--bg-surface-2);"><span><strong>المالك المركزي</strong> — تحكم كامل + تعليق + أرشفة</span><span class="badge-theme px-2 py-0.5 rounded-full text-[10px] font-bold">أعلى صلاحية</span></div>
+            <div class="p-2.5 rounded-xl flex justify-between" style="background: var(--bg-surface-2);"><span><strong>مدير الشركة</strong> — إدارة مستخدمي شركته فقط</span><span class="text-[10px]" style="color: var(--text-muted);">مقيد بشركته</span></div>
+            <div class="p-2.5 rounded-xl flex justify-between" style="background: var(--bg-surface-2);"><span><strong>مستخدم / مشاهدة فقط</strong> — عرض بدون تعديل</span><span class="text-[10px]" style="color: var(--text-muted);">Read-Only</span></div>
+          </div>
+        </div>`;
+      }
+
+      if (subView === 'notifications') {
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('🔔 إشعارات التطبيق', `إرسال خاص لـ ${app.name} فقط`, backBtn)}
+          <form onsubmit="sendAppBroadcast(event,'${app.id}')" class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
+            <input id="app-bc-title" required class="input-field w-full rounded-xl px-3 py-2" placeholder="عنوان الإشعار" />
+            <textarea id="app-bc-body" required rows="2" class="input-field w-full rounded-xl px-3 py-2" placeholder="نص الإشعار الذي سيظهر أعلى التطبيق..."></textarea>
+            <select id="app-bc-prio" class="input-field w-full rounded-xl px-3 py-2">
+              <option value="normal">عادي (أزرق)</option>
+              <option value="important">مهم (برتقالي)</option>
+              <option value="urgent">عاجل (أحمر)</option>
+            </select>
+            <button type="submit" class="btn-primary w-full py-2 rounded-xl font-bold">إرسال إلى ${escapeHtml(app.name)} فقط</button>
+          </form>
+          <div class="space-y-1.5">
+            ${appNews.length ? appNews.map(n => `
+              <div class="surface-card rounded-xl p-2.5 text-xs flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-extrabold truncate">${escapeHtml(n.title)}</div>
+                  <div class="text-[11px]" style="color: var(--text-muted);">${escapeHtml(n.body)}</div>
+                </div>
+                <button onclick="deleteNews('${n.id}')" class="text-[10px] font-bold px-2 py-1 rounded-lg text-white shrink-0" style="background: var(--danger);">حذف</button>
+              </div>
+            `).join('') : `<div class="surface-card rounded-xl p-4 text-center text-xs" style="color: var(--text-muted);">لا توجد إشعارات حالياً لهذا التطبيق.</div>`}
+          </div>
+        </div>`;
+      }
+
+      if (subView === 'reports') {
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('📊 التقارير', app.name, backBtn)}
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="surface-card rounded-xl p-3"><div style="color: var(--text-muted);">العمليات اليوم</div><div class="text-lg font-black mt-0.5">${app.opsToday || 0}</div></div>
+            <div class="surface-card rounded-xl p-3"><div style="color: var(--text-muted);">المستخدمون</div><div class="text-lg font-black mt-0.5">${app.users || 0}</div></div>
+            <div class="surface-card rounded-xl p-3"><div style="color: var(--text-muted);">الإشعارات النشطة</div><div class="text-lg font-black mt-0.5">${appNews.length}</div></div>
+            <div class="surface-card rounded-xl p-3"><div style="color: var(--text-muted);">أحداث التدقيق</div><div class="text-lg font-black mt-0.5">${appLogs.length}</div></div>
+          </div>
+        </div>`;
+      }
+
+      if (subView === 'support') {
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('🎧 الدعم الفني', app.name, backBtn)}
+          <div class="surface-card rounded-2xl p-5 text-center space-y-2 text-xs">
+            <div class="text-2xl">🎧</div>
+            <div class="font-extrabold">لا توجد تذاكر دعم مفتوحة</div>
+            <p class="text-[11px]" style="color: var(--text-muted);">عند تفعيل Admin API داخل ${escapeHtml(app.name)} ستصل بلاغات المستخدمين هنا مباشرة.</p>
+          </div>
+        </div>`;
+      }
+
+      if (subView === 'monitor') {
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('📡 مراقبة النظام', app.name, backBtn)}
+          <div class="surface-card rounded-2xl p-4 space-y-2 text-xs">
+            <div class="flex justify-between"><span>الحالة الحالية:</span><strong>${app.status === 'active' ? '🟢 نشط' : '🔴 موقوف / صيانة'}</strong></div>
+            <div class="flex justify-between"><span>آخر نبضة Heartbeat:</span><strong>${escapeHtml(formatLastSeen(app.lastSeen))}</strong></div>
+            <div class="flex justify-between"><span>آخر أمر Reload:</span><strong>${app.reloadAt ? escapeHtml(formatLastSeen(app.reloadAt)) : 'لم يُرسل بعد'}</strong></div>
+            <div class="flex gap-2 pt-2">
+              <button onclick="activateAndImportDatabase(state.activeDbId)" class="btn-primary flex-1 py-2 rounded-xl font-bold">فحص الآن</button>
+              <button onclick="triggerAppForceReload('${app.id}')" class="flex-1 py-2 rounded-xl font-bold badge-theme">Force Reload</button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      if (subView === 'logs') {
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('📋 سجل الأمان', app.name, backBtn)}
+          ${appLogs.length ? appLogs.slice(0, 20).map(l => `
+            <div class="surface-card rounded-xl p-2.5 text-xs flex justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">${escapeHtml(l.action || '')}</div>
+                <div class="text-[10.5px]" style="color: var(--text-muted);">${escapeHtml(l.actor || '')}</div>
+              </div>
+              <span class="text-[10px] shrink-0" style="color: var(--text-muted);">${escapeHtml((l.created_at || l.time || '').slice(0, 16))}</span>
+            </div>
+          `).join('') : `<div class="surface-card rounded-2xl p-5 text-center text-xs" style="color: var(--text-muted);">لا توجد أحداث مسجّلة لهذا التطبيق بعد.</div>`}
+        </div>`;
+      }
+
+      if (subView === 'security') {
+        const active = app.status === 'active';
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('🚨 الحماية والطوارئ', app.name, backBtn)}
+          <div class="surface-card rounded-2xl p-4 space-y-2.5 text-xs">
+            <div class="font-extrabold">حالة التشغيل: ${active ? 'نشط ومتاح للمستخدمين' : 'موقوف مؤقتاً (شاشة الصيانة مفعّلة)'}</div>
+            <p class="text-[11px]" style="color: var(--text-muted);">عند الإيقاف، يظهر لجميع المستخدمين شاشة صيانة رسمية عبر <code>future-connect.js</code> فوراً.</p>
+            <button onclick="toggleAppStatus('${app.id}')" class="w-full py-2.5 rounded-xl font-bold text-white" style="background: ${active ? 'var(--danger)' : '#10b981'};">
+              ${active ? 'إيقاف طارئ (وضع الصيانة)' : 'إعادة تشغيل التطبيق الآن'}
+            </button>
+            <button onclick="triggerAppForceReload('${app.id}')" class="btn-primary w-full py-2.5 rounded-xl font-bold">إعادة تحميل قسرية (Force Reload)</button>
+          </div>
+        </div>`;
+      }
+
+      if (subView === 'connect') {
+        return `<div class="view-enter space-y-2.5 pb-4">
+          ${viewHeader('🔌 الإصدارات والربط', app.name, backBtn)}
+          <div class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold">كود الربط الموحّد (<code>future-connect.js</code>)</h3>
+              <button onclick="copySnippet('${app.id}')" class="btn-primary text-[10.5px] font-bold px-3 py-1 rounded-lg">نسخ الكود</button>
+            </div>
+            <p class="text-[11px]" style="color: var(--text-muted);">أضف هذا السطر قبل <code>&lt;/body&gt;</code> داخل تطبيق <strong>${escapeHtml(app.name)}</strong>.</p>
+            <pre class="rounded-xl p-2.5 text-[10.5px] overflow-x-auto" dir="ltr" style="background: var(--bg-surface-2); color: var(--text-main);">${escapeHtml(snippet)}</pre>
+          </div>
+          <div class="surface-card rounded-2xl p-3.5 text-xs space-y-1">
+            <div>الإصدار الحالي: <strong>${escapeHtml(app.version || 'v1.0')}</strong></div>
+            <div class="truncate">رابط التطبيق: <span dir="ltr" style="color: var(--primary);">${escapeHtml(app.url || '—')}</span></div>
+          </div>
+        </div>`;
+      }
+
+      // settings
+      return `<div class="view-enter space-y-2.5 pb-4">
+        ${viewHeader('⚙️ إعدادات التطبيق', app.name, backBtn)}
+        <form onsubmit="saveAppSettings(event,'${app.id}')" class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
+          <label class="block font-bold">اسم التطبيق</label>
+          <input id="ea-name" required value="${escapeHtml(app.name)}" class="input-field w-full rounded-xl px-3 py-2" />
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block font-bold mb-1">الإصدار</label><input id="ea-ver" value="${escapeHtml(app.version || 'v1.0')}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" /></div>
+            <div><label class="block font-bold mb-1">التصنيف</label><input id="ea-cat" value="${escapeHtml(app.category || 'عام')}" class="input-field w-full rounded-xl px-3 py-2" /></div>
+          </div>
+          <label class="block font-bold">رابط التطبيق</label>
+          <input id="ea-url" value="${escapeHtml(app.url || '')}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="https://..." />
+          <label class="block font-bold">رابط Admin API (لجلب الشركات والمستخدمين لاحقاً)</label>
+          <input id="ea-admin-url" value="${escapeHtml(app.adminApiUrl || '')}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="https://.../api/owner-admin" />
+          <button type="submit" class="btn-primary w-full py-2.5 rounded-xl font-bold">حفظ التغييرات</button>
+        </form>
+      </div>`;
+    }
+
+    function openLiveApp(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app || !app.url) { toast('لم يتم تحديد رابط لهذا التطبيق — أضفه من إعدادات التطبيق', 'warn'); return; }
+      window.open(app.url, '_blank', 'noopener');
+    }
+
+    async function triggerAppForceReload(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      await syncWrite('/api/force-reload', 'POST', { appId });
+      addLog('المالك', 'إرسال أمر إعادة تحميل (Force Reload)', app ? app.name : appId, 'warn');
+      saveState(); toast(`تم إرسال Force Reload إلى ${app ? app.name : appId}`);
+    }
+
+    function askYamenAboutApp(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      navigate('agents');
+      setTimeout(() => quickYamen(`اديني ملخص عن حالة تطبيق ${app.name} (${app.id}) وهل يحتاج أي إجراء`), 120);
+    }
+
+    function exportAppBackup(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-${app.id}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast(`تم تنزيل نسخة احتياطية لـ ${app.name}`);
+    }
+
+    async function saveAppSettings(e, appId) {
+      e.preventDefault();
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      app.name = document.getElementById('ea-name').value.trim() || app.name;
+      app.version = document.getElementById('ea-ver').value.trim() || 'v1.0';
+      app.category = document.getElementById('ea-cat').value.trim() || 'عام';
+      app.url = document.getElementById('ea-url').value.trim();
+      app.adminApiUrl = document.getElementById('ea-admin-url').value.trim();
+      await syncWrite('/api/apps', 'POST', app);
+      addLog('المالك', 'تعديل إعدادات التطبيق', app.name, 'info');
+      saveState(); toast('تم حفظ إعدادات التطبيق');
+      selectedAppSubView = null; render();
+    }
+
+    async function sendAppBroadcast(e, appId) {
+      e.preventDefault();
+      const app = state.apps.find(a => a.id === appId);
+      const now = new Date();
+      const date = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const payload = {
+        id: 'news-' + Date.now(),
+        title: document.getElementById('app-bc-title').value.trim(),
+        body: document.getElementById('app-bc-body').value.trim(),
+        targets: [appId],
+        priority: document.getElementById('app-bc-prio').value,
+        date,
+        author: 'المالك'
+      };
+      state.news.unshift(payload);
+      await syncWrite('/api/broadcast', 'POST', payload);
+      addLog('المالك', `إرسال إشعار خاص: ${payload.title}`, app ? app.name : appId, 'info');
+      saveState(); toast('تم إرسال الإشعار لهذا التطبيق!'); render();
+    }
+
+    async function syncAppAdminData(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app || !app.adminApiUrl) {
+        toast('أضف رابط Admin API أولاً من إعدادات التطبيق', 'warn');
+        return;
+      }
+      try {
+        const headers = { 'Accept': 'application/json' };
+        if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+        const res = await fetch(app.adminApiUrl.replace(/\/+$/, ''), { headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.companies)) app.companies = data.companies;
+        if (Array.isArray(data.usersList)) app.usersList = data.usersList;
+        if (typeof data.users === 'number') app.users = data.users;
+        saveState(); toast('تم تحديث بيانات الشركات والمستخدمين!'); render();
+      } catch (err) {
+        toast('تعذر الاتصال بـ Admin API للتطبيق', 'warn');
+      }
+    }
+
+    async function companyAction(appId, companyId, newStatus) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app || !Array.isArray(app.companies)) return;
+      const comp = app.companies.find(c => String(c.id) === String(companyId));
+      if (!comp) return;
+      comp.status = newStatus;
+      if (app.adminApiUrl) {
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+          await fetch(app.adminApiUrl.replace(/\/+$/, '') + '/company-status', {
+            method: 'POST', headers, body: JSON.stringify({ companyId, status: newStatus })
+          });
+        } catch (e) {}
+      }
+      addLog('المالك', `تغيير حالة شركة (${comp.name}) إلى ${newStatus}`, app.name, newStatus === 'blocked' ? 'danger' : 'warn');
+      saveState(); toast(`تم تحديث حالة الشركة: ${comp.name}`); render();
+    }
+
+    function openArchiveDeleteModal(appId) {
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      showModal(`
+        <h3 class="font-extrabold text-sm mb-2">أرشفة أو حذف ${escapeHtml(app.name)}</h3>
+        <p class="text-xs mb-3 leading-relaxed" style="color: var(--text-muted);">
+          الأرشفة توقف التطبيق مؤقتاً وتحتفظ بكل بياناته. الحذف النهائي يزيله من لوحة المالك وقاعدة البيانات.
+        </p>
+        <div class="flex flex-col gap-2 text-xs">
+          <button onclick="closeOverlayWithHistory('modal');if(state.apps.find(x=>x.id==='${app.id}')?.status==='active')toggleAppStatus('${app.id}');" class="py-2.5 rounded-xl font-bold text-white" style="background: #334155;">أرشفة وإيقاف (بدون حذف)</button>
+          <button onclick="closeOverlayWithHistory('modal');deleteApp('${app.id}');" class="py-2.5 rounded-xl font-bold text-white" style="background: var(--danger);">حذف نهائي</button>
+          <button onclick="closeOverlayWithHistory('modal')" class="py-2 rounded-xl font-bold" style="background: var(--bg-surface-2);">إلغاء</button>
+        </div>
+      `);
     }
 
     function copySnippet(appId) {
@@ -1163,7 +1601,7 @@
         const headers = { 'Content-Type': 'application/json' };
         if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
         const res = await fetch(`${apiBase}/api/agent-run`, {
-          method: 'POST', headers, body: JSON.stringify({ task })
+          method: 'POST', headers, body: JSON.stringify({ task, history: (state.agentChat || []).slice(-7, -1).map(m => ({ role: m.role, text: m.text })) })
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));

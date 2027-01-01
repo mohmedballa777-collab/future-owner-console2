@@ -263,38 +263,45 @@ export default {
           return Response.json({ ok: false, error: 'المفتاح السري GEMINI_API_KEY غير مضاف في إعدادات الـ Worker.' }, { status: 400, headers: cors });
         }
 
-        const apps = (await env.DB.prepare('SELECT id, name, status, version, opsToday FROM apps').all()).results || [];
-        const signals = (await env.DB.prepare('SELECT app_id, last_seen, reload_at FROM app_signals').all()).results || [];
-        const sigMap = Object.fromEntries(signals.map(s => [s.app_id, s]));
+                const [appsRes, sigRes, bcastRes, logsRes] = await Promise.all([
+          env.DB.prepare('SELECT id, name, status, version, opsToday FROM apps').all(),
+          env.DB.prepare('SELECT app_id, last_seen FROM app_signals').all(),
+          env.DB.prepare('SELECT id, title, priority, targets FROM broadcasts ORDER BY created_at DESC LIMIT 5').all(),
+          env.DB.prepare('SELECT actor, action, target FROM audit_logs ORDER BY created_at DESC LIMIT 8').all()
+        ]);
+        const apps = appsRes.results || [];
+        const sigMap = Object.fromEntries((sigRes.results || []).map(s => [s.app_id, s]));
         const nowMs = Date.now();
         const appsReport = apps.map(a => {
           const lastSeen = sigMap[a.id]?.last_seen || null;
           const minutesAgo = lastSeen ? Math.floor((nowMs - Date.parse(lastSeen)) / 60000) : null;
           const isStale = a.status === 'active' && (minutesAgo === null || minutesAgo > 30);
-          return { ...a, lastSeen, minutesAgo, isStale };
+          return { id: a.id, name: a.name, status: a.status, ops: a.opsToday || 0, minAgo: minutesAgo, stale: isStale };
         });
-
-        const broadcasts = (await env.DB.prepare('SELECT id, title, body, priority, targets, created_at FROM broadcasts ORDER BY created_at DESC LIMIT 10').all()).results || [];
-        const logs = (await env.DB.prepare('SELECT actor, action, target, type, created_at FROM audit_logs ORDER BY created_at DESC LIMIT 15').all()).results || [];
+        const broadcasts = bcastRes.results || [];
+        const logs = logsRes.results || [];
+        const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
+        const historyText = history.length
+          ? 'سياق آخر الرسائل:\n' + history.map(h => (h.role === 'owner' ? 'المالك: ' : 'يامن: ') + String(h.text || '').slice(0, 180)).join('\n')
+          : '';
 
         const systemPrompt = [
-          'أنت يامن (Yamen)، الوكيل الموحّد ومدير العمليات الذكي لمنظومة المستقبل (Future System).',
-          'المالك وصاحب القرار النهائي هو محمد مصطفى بله.',
-          'أسلوبك: عربي واضح، عملي، ودّي، ومختصر جداً ليناسب شاشة الجوال (3 إلى 6 أسطر كحد أقصى إلا إذا طلب تفصيلاً).',
-          'قواعد ذكية:',
-          '- فرّق بدقة بين الأسئلة العادية/التحيات (اجعل suggestedAction = null) وبين أوامر التحكم التي تحتاج موافقة المالك (املأ suggestedAction).',
-          '- راجع حقل isStale في بيانات التطبيقات: إذا كان هناك تطبيق active و isStale = true ولم يرسل نبضة heartbeat منذ أكثر من 30 دقيقة أو لم يرسل أبداً، نبّه المالك باختصار.',
-          '- لا تنفذ شيئاً بنفسك أبداً؛ أنت تقترح suggestedAction ليضغط المالك «اعتماد وتنفيذ».',
-          'التطبيقات الحالية مع حالة الـ Heartbeat: ' + JSON.stringify(appsReport),
-          'آخر الإشعارات (مع id للحذف): ' + JSON.stringify(broadcasts),
-          'آخر سجل التدقيق: ' + JSON.stringify(logs),
-          'أجب بصيغة JSON فقط بدون أي نص خارجها:',
-          '{"reply":"ردك بالعربية","suggestedAction":null}',
-          'الأشكال المسموحة فقط لـ suggestedAction:',
-          '1) إيقاف أو تشغيل تطبيق: {"type":"toggle_app","appId":"معرف التطبيق","appName":"اسم التطبيق","status":"paused أو active"}',
-          '2) بث إشعار عام أو لتطبيق محدد: {"type":"broadcast","title":"عنوان","body":"نص","targets":"all أو [\"معرف_التطبيق\"]","priority":"normal أو important أو urgent"}',
-          '3) حذف إشعار قديم: {"type":"delete_broadcast","id":"معرف_الإشعار","title":"عنوان الإشعار"}',
-          '4) إعادة تحميل تطبيق عن بُعد (Force Reload): {"type":"force_reload","appId":"معرف_التطبيق أو all","appName":"اسم التطبيق أو كل التطبيقات"}'
+          'أنت يامن، مدير العمليات الذكي لمنظومة المستقبل (المالك: محمد مصطفى بله).',
+          'قواعد الرد الصارمة:',
+          '1. ادخل في الإجابة مباشرة من أول كلمة. ممنوع تماماً قول «أهلاً بك» أو «مرحباً» أو «أنا يامن» أو أي ترحيب متكرر (إلا إذا كانت رسالة المالك تحية فقط).',
+          '2. اكتب بعربية طبيعية سريعة ومختصرة جداً (1 إلى 4 أسطر واضحة بدون حشو).',
+          '3. إذا سأل المالك سؤالاً عادياً اجعل suggestedAction = null. وإذا طلب إجراءً (إيقاف/تشغيل تطبيق، بث إشعار، حذف إشعار، Force Reload) املأ suggestedAction ليوافق عليه.',
+          '4. نبّه باختصار فقط إذا سأل عن حالة المنظومة وكان هناك تطبيق active و stale = true.',
+          'التطبيقات: ' + JSON.stringify(appsReport),
+          'الإشعارات: ' + JSON.stringify(broadcasts),
+          'آخر السجل: ' + JSON.stringify(logs),
+          'أجب JSON فقط:',
+          '{"reply":"إجابتك المباشرة","suggestedAction":null}',
+          'أنواع suggestedAction المسموحة:',
+          '- {"type":"toggle_app","appId":"...","appName":"...","status":"paused|active"}',
+          '- {"type":"broadcast","title":"...","body":"...","targets":"all أو [\"appId\"]","priority":"normal|important|urgent"}',
+          '- {"type":"delete_broadcast","id":"...","title":"..."}',
+          '- {"type":"force_reload","appId":"appId أو all","appName":"..."}'
         ].join('\n');
 
         const aiRes = await fetch(
@@ -303,8 +310,12 @@ export default {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: systemPrompt + '\n\nأمر المالك: ' + task }] }],
-              generationConfig: { responseMimeType: 'application/json' }
+              contents: [{ parts: [{ text: systemPrompt + (historyText ? '\n\n' + historyText : '') + '\n\nالمالك: ' + task }] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.35,
+                maxOutputTokens: 320
+              }
             })
           }
         );
