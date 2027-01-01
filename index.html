@@ -1790,6 +1790,8 @@
           ? `حذف الإشعار "${action.title || action.id}"`
           : action.type === 'force_reload'
           ? `إعادة تحميل عن بُعد (Force Reload): "${action.appName || action.appId || 'كل التطبيقات'}"`
+          : action.type === 'assign_task'
+          ? `إسناد مهمة إلى [${action.agentName || action.agentId}]: "${action.title || ''}"`
           : 'إجراء مقترح';
         actionHtml = `
           <div class="mt-2 p-2.5 rounded-xl border space-y-2" style="background: var(--bg-surface-2); border-color: var(--warn);">
@@ -1924,6 +1926,22 @@
         await syncWrite('/api/force-reload', 'POST', { appId: targetApp });
         addLog('يامن (بموافقة المالك)', 'إرسال أمر إعادة تحميل (Force Reload)', act.appName || targetApp, 'warn');
         toast(`تم إرسال أمر Force Reload إلى ${act.appName || targetApp}`);
+      } else if (act.type === 'assign_task') {
+        const ag = (state.agentTeam || []).find(a => a.id === act.agentId) || (state.agentTeam || [])[0];
+        const targetId = ag ? ag.id : (act.agentId || 'agent-1');
+        const targetName = ag ? ag.name : (act.agentName || targetId);
+        const now = new Date();
+        if (!Array.isArray(state.teamTasks)) state.teamTasks = [];
+        state.teamTasks.unshift({
+          id: 'task-' + Date.now(),
+          agentId: targetId,
+          title: act.title || 'مهمة مسندة من يامن',
+          notes: act.notes || '',
+          status: 'pending',
+          date: now.toLocaleDateString('en-GB')
+        });
+        addLog('يامن (بموافقة المالك)', `إسناد مهمة إلى ${targetName}: ${act.title || ''}`, targetId, 'success');
+        toast(`تم إسناد المهمة إلى ${targetName} ✓`);
       }
 
       msg.actionStatus = 'done';
@@ -2772,32 +2790,69 @@
       return emptyCard('الصفحة غير موجودة.');
     }
 
-    function submitAgentOfficeTask(e, agentId) {
+    let officeAgentBusy = false;
+
+    async function submitAgentOfficeTask(e, agentId) {
       e.preventDefault();
+      if (officeAgentBusy) return;
       const ag = (state.agentTeam || []).find(a => a.id === agentId);
-      const title = (document.getElementById('office-task-title')?.value || '').trim();
-      const notes = (document.getElementById('office-task-notes')?.value || '').trim();
+      const titleEl = document.getElementById('office-task-title');
+      const notesEl = document.getElementById('office-task-notes');
+      const title = (titleEl?.value || '').trim();
+      const notes = (notesEl?.value || '').trim();
       if (!ag || !title) return;
+
+      const btn = e.target.querySelector('button[type="submit"]');
+      const origBtnText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري تحليل المهمة بالذكاء الاصطناعي...'; }
+      officeAgentBusy = true;
+
       const now = new Date();
       const dateStr = now.toLocaleDateString('en-GB');
       const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
       state.teamTasks.unshift({ id: 'task-' + Date.now(), agentId, title, notes, status: 'in_progress', date: dateStr });
 
-      const reportText = `تم استلام المهمة: ${title}. ${notes ? 'التفاصيل المسجلة: ' + notes + '. ' : ''}جاري التنفيذ بواسطة ${ag.name} ضمن منظومة المستقبل.`;
+      let reportText = `تم استلام المهمة: ${title}. ${notes ? 'التفاصيل المسجلة: ' + notes + '. ' : ''}جاري التنفيذ بواسطة ${ag.name} ضمن منظومة المستقبل.`;
+      try {
+        const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+        const res = await fetch(`${apiBase}/api/agent-run`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            task: title + (notes ? '\nالتفاصيل: ' + notes : ''),
+            agentId: ag.id,
+            agentName: ag.name,
+            agentRole: ag.role || '',
+            agentSpecialty: ag.specialty || ''
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok && data.result && data.result.reply) {
+          reportText = data.result.reply;
+        }
+      } catch (err) {
+        toast('تم الحفظ محلياً (تعذر الاتصال بالذكاء الاصطناعي حالياً)', 'warn');
+      } finally {
+        officeAgentBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = origBtnText; }
+      }
+
       state.teamReports.unshift({
         id: 'rep-' + Date.now(),
         agentId,
-        title: `تقرير استلام: ${title}`,
+        title: `تقرير ${ag.name}: ${title}`,
         content: reportText,
         date: `${dateStr} ${timeStr}`
       });
 
-      addLog(ag.name, `استلام مهمة خاصة: ${title}`, ag.id, 'success');
+      addLog(ag.name, `تحليل وإنجاز مهمة: ${title}`, ag.id, 'success');
       saveState();
       render();
       setTimeout(() => speakTextDirect(reportText, setAgentSpeakingUi), 120);
-      toast(`${ag.name} استلم المهمة وبدأ قراءة التقرير`);
+      toast(`${ag.name} أنشأ التقرير وبدأ قراءته بالصوت`);
     }
 
     function saveTeamTask(e) {

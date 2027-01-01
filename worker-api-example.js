@@ -472,13 +472,39 @@ export default {
           ? 'سياق آخر الرسائل:\n' + history.map(h => (h.role === 'owner' ? 'المالك: ' : 'يامن: ') + String(h.text || '').slice(0, 180)).join('\n')
           : '';
 
-        const systemPrompt = [
-          'أنت يامن، مدير العمليات الذكي لمنظومة المستقبل (المالك: محمد مصطفى بله).',
+        const agentId = (body.agentId || '').trim();
+        const agentName = (body.agentName || '').trim();
+        const agentRole = (body.agentRole || '').trim();
+        const agentSpecialty = (body.agentSpecialty || '').trim();
+        const isSpecializedAgent = Boolean(agentId && agentId !== 'agent-7' && agentName);
+
+        const teamCatalog = [
+          'agent-1: مهندس التطبيقات (Frontend/PWA/JS)',
+          'agent-2: مهندس البيانات (D1/SQL/APIs)',
+          'agent-3: مراقب الجودة والاختبار (QA/Security)',
+          'agent-4: مهندس الأتمتة (Workflows/Webhooks)',
+          'agent-5: خبير الوثائق والإدارة (Docs/Governance)',
+          'agent-6: محلل الأعمال والبيانات (KPIs/Analytics)',
+          'agent-7: المدير العام – يامن (قيادة الفريق)',
+          'agent-8: مانيوس – الذراع التنفيذي (التنفيذ متعدد الخطوات)'
+        ].join(' | ');
+
+        const systemPrompt = isSpecializedAgent ? [
+          `أنت ${agentName} ضمن فريق وكلاء منظومة المستقبل (المالك: محمد مصطفى بله).`,
+          `دورك: ${agentRole || 'وكيل متخصص'} | تخصصك: ${agentSpecialty || 'عام'}.`,
+          'قواعد الرد:',
+          '1. ادخل مباشرة في التحليل والتقرير العملي من أول كلمة بدون ترحيب.',
+          '2. قدّم تقريراً مختصراً ومرتباً (3 إلى 5 نقاط قصيرة أو سطور واضحة) مناسب للقراءة الصوتية المباشرة.',
+          '3. أجب JSON فقط: {"reply":"تقريرك العملي","suggestedAction":null}',
+          'التطبيقات: ' + JSON.stringify(appsReport)
+        ].join('\n') : [
+          'أنت يامن، مدير العمليات الذكي وقائد فريق الوكلاء لمنظومة المستقبل (المالك: محمد مصطفى بله).',
           'قواعد الرد الصارمة:',
           '1. ادخل في الإجابة مباشرة من أول كلمة. ممنوع تماماً قول «أهلاً بك» أو «مرحباً» أو «أنا يامن» أو أي ترحيب متكرر (إلا إذا كانت رسالة المالك تحية فقط).',
           '2. اكتب بعربية طبيعية سريعة ومختصرة جداً (1 إلى 4 أسطر واضحة بدون حشو).',
-          '3. إذا سأل المالك سؤالاً عادياً اجعل suggestedAction = null. وإذا طلب إجراءً (إيقاف/تشغيل تطبيق، بث إشعار، حذف إشعار، Force Reload) املأ suggestedAction ليوافق عليه.',
+          '3. إذا سأل المالك سؤالاً عادياً اجعل suggestedAction = null. وإذا طلب إجراءً (إيقاف/تشغيل تطبيق، بث إشعار، حذف إشعار، Force Reload، أو إسناد مهمة لأحد الوكلاء الـ8) املأ suggestedAction ليوافق عليه.',
           '4. نبّه باختصار فقط إذا سأل عن حالة المنظومة وكان هناك تطبيق active و stale = true.',
+          'فريق الوكلاء المتاح: ' + teamCatalog,
           'التطبيقات: ' + JSON.stringify(appsReport),
           'الإشعارات: ' + JSON.stringify(broadcasts),
           'آخر السجل: ' + JSON.stringify(logs),
@@ -488,7 +514,8 @@ export default {
           '- {"type":"toggle_app","appId":"...","appName":"...","status":"paused|active"}',
           '- {"type":"broadcast","title":"...","body":"...","targets":"all أو [\\"appId\\"]","priority":"normal|important|urgent"}',
           '- {"type":"delete_broadcast","id":"...","title":"..."}',
-          '- {"type":"force_reload","appId":"appId أو all","appName":"..."}'
+          '- {"type":"force_reload","appId":"appId أو all","appName":"..."}',
+          '- {"type":"assign_task","agentId":"agent-1..agent-8","agentName":"...","title":"عنوان المهمة","notes":"تفاصيل مختصرة"}'
         ].join('\n');
 
         let rawText = '';
@@ -554,7 +581,7 @@ export default {
         result.model = usedModel;
 
         await env.DB.prepare('INSERT INTO audit_logs (id, actor, action, target, type) VALUES (?, ?, ?, ?, ?)')
-          .bind('log-' + Date.now(), 'يامن', task.slice(0, 120), 'الوكيل الموحد', 'info').run();
+          .bind('log-' + Date.now(), isSpecializedAgent ? agentName : 'يامن', task.slice(0, 120), isSpecializedAgent ? agentId : 'الوكيل الموحد', 'info').run();
 
         return Response.json({ ok: true, result }, { headers: cors });
       }
