@@ -203,6 +203,81 @@
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* === 3D Agents Office & Subtle Live Animations === */
+    @keyframes officeFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes officeBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+    @keyframes officeGlow {
+      0%, 100% { opacity: 0.48; transform: scale(0.96); }
+      50% { opacity: 0.85; transform: scale(1.06); }
+    }
+    @keyframes speakingBar {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+    .office-3d-stage {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, #0b1628 0%, #10213d 55%, #0c1a30 100%);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 14px 32px rgba(2,12,27,0.28);
+    }
+    .office-3d-floor {
+      position: absolute;
+      left: -18%; right: -18%; bottom: -40%; height: 78%;
+      background-image:
+        linear-gradient(rgba(96,165,250,0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(96,165,250,0.16) 1px, transparent 1px);
+      background-size: 28px 28px;
+      transform: perspective(260px) rotateX(62deg);
+      transform-origin: center top;
+      pointer-events: none;
+    }
+    .office-float { animation: officeFloat 4.2s ease-in-out infinite; }
+    .office-breathe { animation: officeBreathe 3.4s ease-in-out infinite; }
+    .office-glow { animation: officeGlow 3.6s ease-in-out infinite; }
+    .speak-bar {
+      width: 3px; height: 6px; border-radius: 99px;
+      background: #10b981;
+      animation: speakingBar 0.7s ease-in-out infinite;
+    }
+    .agent-pod-3d {
+      background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 100%);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.26);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .agent-pod-3d:active { transform: scale(0.96); }
+    body.reduce-motion .office-float,
+    body.reduce-motion .office-breathe,
+    body.reduce-motion .office-glow,
+    body.reduce-motion .speak-bar { animation: none !important; }
+
+    @keyframes charBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes charBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95%, 97% { transform: scaleY(0.12); }
+    }
+    @keyframes mouthTalk {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.65); }
+    }
+    .char-bob { transform-box: fill-box; transform-origin: center bottom; animation: charBob 3.6s ease-in-out infinite; }
+    .char-eye { transform-box: fill-box; transform-origin: center; animation: charBlink 4.8s ease-in-out infinite; }
+    .char-mouth-talking { transform-box: fill-box; transform-origin: center; animation: mouthTalk 0.28s ease-in-out infinite; }
+    body.reduce-motion .char-bob,
+    body.reduce-motion .char-eye,
+    body.reduce-motion .char-mouth-talking { animation: none !important; }
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] overflow-hidden">
@@ -210,7 +285,7 @@
   <div class="bg-orb" style="width: 240px; height: 240px; bottom: 20px; left: -60px; background: var(--accent);"></div>
 
   <!-- HEADER -->
-  <header class="glass-header shrink-0 z-40 px-3 sm:px-5 py-2">
+  <header id="app-header" class="glass-header shrink-0 z-40 px-3 sm:px-5 py-2">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 min-w-[68px]">
         <button id="btn-home" onclick="navigate('home')" title="الرئيسية"
@@ -367,14 +442,32 @@
         approvals: [],
         sessions: [],
         auditLogs: [],
-        notifications: []
+        notifications: [],
+        // Clean Future Agents Team (8 core agents only — zero demo tasks/reports)
+        agentTeam: [
+          { id: 'agent-1', name: 'مهندس التطبيقات', role: 'تصميم وبناء وتطوير تطبيقات الويب والموبايل', specialty: 'Frontend / PWA / JS', color: '#1877F2', emoji: '💻' },
+          { id: 'agent-2', name: 'مهندس البيانات', role: 'قواعد البيانات وCloudflare D1 والتكاملات', specialty: 'D1 / SQL / APIs', color: '#0ea5e9', emoji: '🗄️' },
+          { id: 'agent-3', name: 'مراقب الجودة والاختبار', role: 'اختبار التطبيقات واكتشاف الأخطاء والأمان', specialty: 'QA / Security / Edge', color: '#10b981', emoji: '🛡️' },
+          { id: 'agent-4', name: 'مهندس الأتمتة', role: 'سير العمل والربط والأتمتة وWebhooks', specialty: 'Workflows / Webhooks', color: '#8b5cf6', emoji: '⚡' },
+          { id: 'agent-5', name: 'خبير الوثائق والإدارة', role: 'Document Control والمراسلات والإجراءات', specialty: 'Docs / Governance', color: '#f59e0b', emoji: '📋' },
+          { id: 'agent-6', name: 'محلل الأعمال والبيانات', role: 'Excel وPower BI والمؤشرات والتقارير', specialty: 'KPIs / Analytics', color: '#06b6d4', emoji: '📊' },
+          { id: 'agent-7', name: 'المدير العام – يامن', role: 'قيادة فريق المستقبل وتوزيع المهام (موحّد مع يامن المركزي)', specialty: 'Unified AI Lead', color: '#2563eb', emoji: '🤖', isManager: true },
+          { id: 'agent-8', name: 'مانيوس – الذراع التنفيذي', role: 'تنفيذ المهام الكبيرة والمتعددة الخطوات', specialty: 'Execution / Ops', color: '#ec4899', emoji: '🚀' }
+        ],
+        teamTasks: [],
+        teamReports: [],
+        teamApprovals: [],
+        workflows: [],
+        workflowRuns: []
       };
     }
 
     let state = loadState();
+    let teamActiveTab = 'agents';
     let currentView = 'home';
     let selectedAppId = null;
     let selectedAppSubView = null;
+    let selectedTeamSubView = null;
     let pendingAppIconData = ''; // Stores uploaded icon base64 temporarily during modal
 
     function loadState() {
@@ -382,7 +475,16 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return Object.assign(getCleanState(), parsed);
+          const merged = Object.assign(getCleanState(), parsed);
+          if (!Array.isArray(merged.agentTeam) || merged.agentTeam.length === 0) {
+            merged.agentTeam = getCleanState().agentTeam;
+          }
+          if (!Array.isArray(merged.teamTasks)) merged.teamTasks = [];
+          if (!Array.isArray(merged.teamReports)) merged.teamReports = [];
+          if (!Array.isArray(merged.teamApprovals)) merged.teamApprovals = [];
+          if (!Array.isArray(merged.workflows)) merged.workflows = [];
+          if (!Array.isArray(merged.workflowRuns)) merged.workflowRuns = [];
+          return merged;
         }
       } catch (e) {}
       return getCleanState();
@@ -403,42 +505,62 @@
     let modalOpen = false;
     let notifOpen = false;
 
-    function pushHistory(view, appId = null, overlay = null, subView = null) {
-      try { history.pushState({ view, appId, overlay, subView }, '', `#${view}${appId ? '/' + appId : ''}${subView ? '/' + subView : ''}`); } catch (e) {}
+    function pushHistory(view, appId = null, overlay = null, subView = null, teamSub = null) {
+      try { history.pushState({ view, appId, overlay, subView, teamSub }, '', `#${view}${appId ? '/' + appId : ''}${subView ? '/' + subView : ''}${teamSub ? '/' + teamSub : ''}`); } catch (e) {}
     }
 
     window.addEventListener('popstate', (event) => {
       if (modalOpen) { hideModalDom(); return; }
       if (notifOpen) { hideNotifDom(); return; }
       const st = event.state;
+      if (typeof stopLiveSpeech === 'function') stopLiveSpeech();
       if (st && st.view) {
         currentView = st.view;
         selectedAppId = st.appId || null;
         selectedAppSubView = st.subView || null;
+        selectedTeamSubView = st.teamSub || null;
       } else if (currentView === 'app-detail' && selectedAppSubView) {
         selectedAppSubView = null;
+      } else if (currentView === 'team' && selectedTeamSubView) {
+        selectedTeamSubView = null;
       } else if (currentView === 'app-detail') {
         currentView = 'apps'; selectedAppId = null; selectedAppSubView = null;
       } else {
-        currentView = 'home'; selectedAppId = null; selectedAppSubView = null;
+        currentView = 'home'; selectedAppId = null; selectedAppSubView = null; selectedTeamSubView = null;
       }
       render();
     });
 
-    function navigate(view, appId = null, skipHistory = false, subView = null) {
-      if (view === currentView && appId === selectedAppId && subView === selectedAppSubView) return;
-      currentView = view; selectedAppId = appId; selectedAppSubView = subView;
-      if (!skipHistory) pushHistory(view, appId, null, subView);
+    function navigate(view, appId = null, skipHistory = false, subView = null, teamSub = null) {
+      if (typeof stopLiveSpeech === 'function') stopLiveSpeech();
+      if (view === currentView && appId === selectedAppId && subView === selectedAppSubView && teamSub === selectedTeamSubView) return;
+      currentView = view; selectedAppId = appId; selectedAppSubView = subView; selectedTeamSubView = teamSub;
+      if (!skipHistory) pushHistory(view, appId, null, subView, teamSub);
       render();
     }
 
     function openAppSubView(appId, subView) {
-      navigate('app-detail', appId, false, subView);
+      navigate('app-detail', appId, false, subView, null);
+    }
+
+    function openTeamSubView(teamSub) {
+      if (typeof stopLiveSpeech === 'function') stopLiveSpeech();
+      if (teamSub === 'agent:agent-7') {
+        navigate('agents');
+        return;
+      }
+      navigate('team', null, false, null, teamSub);
     }
 
     function goBack() {
+      if (typeof stopLiveSpeech === 'function') stopLiveSpeech();
       if (currentView === 'app-detail' && selectedAppSubView) {
         selectedAppSubView = null;
+        render();
+        return;
+      }
+      if (currentView === 'team' && selectedTeamSubView) {
+        selectedTeamSubView = null;
         render();
         return;
       }
@@ -486,7 +608,28 @@
         settings: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
           <defs><linearGradient id="iG1" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/></linearGradient></defs>
           <path d="M27 8 H37 L39 14.5 C41 15.2 43 16.3 44.8 17.7 L51 15.5 L56 24.2 L51 28.5 C51.2 30.2 51.2 33.8 51 35.5 L56 39.8 L51 48.5 L44.8 46.3 C43 47.7 41 48.8 39 49.5 L37 56 H27 L25 49.5 C23 48.8 21 47.7 19.2 46.3 L13 48.5 L8 39.8 L13 35.5 C12.8 33.8 12.8 30.2 13 28.5 L8 24.2 L13 15.5 L19.2 17.7 C21 16.3 23 15.2 25 14.5 Z" fill="url(#iG1)"/>
-          <circle cx="32" cy="32" r="11" fill="var(--bg-surface)"/><circle cx="32" cy="32" r="7" fill="var(--primary-light)" fill-opacity="0.88"/><circle cx="30" cy="30" r="2.5" fill="#fff" fill-opacity="0.85"/></svg>`
+          <circle cx="32" cy="32" r="11" fill="var(--bg-surface)"/><circle cx="32" cy="32" r="7" fill="var(--primary-light)" fill-opacity="0.88"/><circle cx="30" cy="30" r="2.5" fill="#fff" fill-opacity="0.85"/></svg>`,
+        automation: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="iAU1" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/></linearGradient></defs>
+          <rect x="8" y="8" width="48" height="48" rx="15" fill="url(#iAU1)"/>
+          <rect x="11" y="11" width="42" height="14" rx="7" fill="#fff" fill-opacity="0.24"/>
+          <path d="M36 14 L21 35 H32 L28 50 L44 29 H33 L36 14 Z" fill="#fff" fill-opacity="0.95"/></svg>`,
+        team: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="iTM1" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/></linearGradient></defs>
+          <circle cx="19" cy="24" r="7" fill="var(--accent)"/>
+          <circle cx="45" cy="24" r="7" fill="var(--accent)"/>
+          <circle cx="32" cy="20" r="9.5" fill="url(#iTM1)"/>
+          <path d="M8 46 C8 38 14 34 21 34 C24 34 26 35 28 36.5" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M56 46 C56 38 50 34 43 34 C40 34 38 35 36 36.5" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M17 50 C17 39 24 33 32 33 C40 33 47 39 47 50 Z" fill="url(#iTM1)"/>
+          <circle cx="29" cy="18" r="2.2" fill="#fff" fill-opacity="0.7"/></svg>`,
+        reports: `<svg class="${sizeClass}" viewBox="0 0 64 64" fill="none">
+          <defs><linearGradient id="iRP1" x1="8" y1="56" x2="56" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="var(--primary-dark)"/><stop offset="100%" stop-color="var(--primary-light)"/></linearGradient></defs>
+          <rect x="8" y="8" width="48" height="48" rx="14" fill="url(#iRP1)" fill-opacity="0.16" stroke="var(--primary)" stroke-width="2.5"/>
+          <rect x="16" y="34" width="8" height="16" rx="3" fill="var(--accent)"/>
+          <rect x="28" y="24" width="8" height="26" rx="3" fill="url(#iRP1)"/>
+          <rect x="40" y="16" width="8" height="34" rx="3" fill="var(--primary-light)"/>
+          <path d="M17 26 L30 18 L44 12" stroke="var(--primary-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
       };
       return icons[name] || icons.apps;
     }
@@ -623,6 +766,9 @@
     // =====================================================================
     function render() {
       const main = document.getElementById('app-main');
+      const hdr = document.getElementById('app-header');
+      const hideHeader = (currentView === 'team' && !!selectedTeamSubView);
+      if (hdr) hdr.classList.toggle('hidden', hideHeader);
       if (currentView === 'home') {
         main.className = 'relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-5 py-2 overflow-hidden flex flex-col';
         main.innerHTML = renderHome();
@@ -633,11 +779,20 @@
           const feed = document.getElementById('yamen-feed');
           if (feed) feed.scrollTop = feed.scrollHeight;
         });
+      } else if (currentView === 'team' && !selectedTeamSubView) {
+        main.className = 'relative z-10 flex-1 w-full max-w-5xl mx-auto px-2 sm:px-5 py-1.5 overflow-hidden flex flex-col min-h-0';
+        main.innerHTML = renderTeam();
+      } else if (currentView === 'team' && selectedTeamSubView && selectedTeamSubView.startsWith('agent:')) {
+        main.className = 'relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-5 pt-2 pb-1 overflow-hidden flex flex-col min-h-0';
+        main.innerHTML = renderTeam();
       } else {
         main.className = 'relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-5 py-2.5 overflow-y-auto flex flex-col';
         if (currentView === 'apps') main.innerHTML = renderApps();
         else if (currentView === 'app-detail') main.innerHTML = renderAppDetail(selectedAppId);
         else if (currentView === 'media') main.innerHTML = renderMedia();
+        else if (currentView === 'automation') main.innerHTML = renderAutomation();
+        else if (currentView === 'team') main.innerHTML = renderTeam();
+        else if (currentView === 'reports') main.innerHTML = renderReports();
         else if (currentView === 'security') main.innerHTML = renderSecurity();
         else if (currentView === 'databases') main.innerHTML = renderDatabases();
         else if (currentView === 'settings') main.innerHTML = renderSettings();
@@ -653,13 +808,19 @@
       const pct = db.totalMb > 0 ? Math.min(100, Math.round((db.usedMb / db.totalMb) * 100)) : 0;
       const pendingApprovals = state.approvals.filter(a => a.status === 'pending').length;
 
+      const wfCount = Array.isArray(state.workflows) ? state.workflows.length : 0;
+      const teamCount = Array.isArray(state.agentTeam) ? state.agentTeam.length : 8;
+      const repCount = Array.isArray(state.teamReports) ? state.teamReports.length : 0;
       const cards = [
-        { id: 'apps',      title: 'التطبيقات',             sub: `${activeApps} نشط`,      icon: 'apps',      badge: `${state.apps.length}` },
-        { id: 'media',     title: 'المركز الإعلامي',       sub: `بث الإشعارات`,           icon: 'media',     badge: `${state.news.length}` },
-        { id: 'agents',    title: 'يامن — الوكيل الموحّد',  sub: `Gemini 3.5 Flash-Lite`,       icon: 'agents',    badge: state.yamenActive === false ? 'موقوف' : 'متصل', warn: state.yamenActive === false },
-        { id: 'security',  title: 'الأمان والرقابة',       sub: `سجل التدقيق`,            icon: 'security',  badge: `${state.sessions.length}` },
-        { id: 'databases', title: 'قواعد البيانات',        sub: `تفعيل ونقل`,             icon: 'databases', badge: `${state.databases.length}` },
-        { id: 'settings',  title: 'الإعدادات',             sub: `${THEMES.length} ثيمات`, icon: 'settings',  badge: 'تحكم' }
+        { id: 'apps',       title: 'التطبيقات',             sub: `${activeApps} نشط`,      icon: 'apps',       badge: `${state.apps.length}` },
+        { id: 'media',      title: 'المركز الإعلامي',       sub: `بث الإشعارات`,           icon: 'media',      badge: `${state.news.length}` },
+        { id: 'agents',     title: 'يامن — الوكيل الموحّد',  sub: `Groq + Gemini`,          icon: 'agents',     badge: state.yamenActive === false ? 'موقوف' : 'متصل', warn: state.yamenActive === false },
+        { id: 'automation', title: 'الأتمتة',               sub: `Workflows & Webhooks`,   icon: 'automation', badge: `${wfCount}` },
+        { id: 'team',       title: 'فريق الوكلاء',          sub: `${teamCount} وكلاء`,     icon: 'team',       badge: `${teamCount}` },
+        { id: 'reports',    title: 'التقارير والمؤشرات',    sub: `معاينة حية + صوت`,       icon: 'reports',    badge: `${repCount}` },
+        { id: 'security',   title: 'الأمان والرقابة',       sub: `سجل التدقيق`,            icon: 'security',   badge: `${state.auditLogs.length}` },
+        { id: 'databases',  title: 'قواعد البيانات',        sub: `تفعيل ونقل`,             icon: 'databases',  badge: `${state.databases.length}` },
+        { id: 'settings',   title: 'الإعدادات',             sub: `${THEMES.length} ثيمات`, icon: 'settings',   badge: 'تحكم' }
       ];
 
       return `
@@ -709,18 +870,18 @@
             </div>
           </section>
 
-          <!-- 6 CONTROL CARDS (3 per row × 2 rows) -->
-          <section class="flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-2 sm:gap-3">
+          <!-- 9 CONTROL CARDS (3 per row × 3 rows — Zero Scroll) -->
+          <section class="flex-1 min-h-0 grid grid-cols-3 grid-rows-3 gap-1.5 sm:gap-2.5">
             ${cards.map(c => `
-              <button onclick="navigate('${c.id}')" class="surface-card surface-card-interactive rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2 relative h-full min-h-0 focus:outline-none">
-                <span class="absolute top-1.5 left-1.5 text-[8.5px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full ${c.warn ? 'text-white' : 'badge-theme'}"
+              <button onclick="navigate('${c.id}')" class="surface-card surface-card-interactive rounded-2xl p-1.5 sm:p-2.5 flex flex-col items-center justify-center text-center gap-1 sm:gap-1.5 relative h-full min-h-0 focus:outline-none">
+                <span class="absolute top-1 left-1 text-[8px] sm:text-[9.5px] font-bold px-1.5 py-0.5 rounded-full ${c.warn ? 'text-white' : 'badge-theme'}"
                   ${c.warn ? 'style="background: var(--warn);"' : ''}>${escapeHtml(c.badge)}</span>
-                <div class="icon-3d-wrap w-11 h-11 sm:w-16 sm:h-16 mt-2 sm:mt-1 shrink-0">
-                  ${get3DIcon(c.icon, 'w-8 h-8 sm:w-12 sm:h-12')}
+                <div class="icon-3d-wrap w-9 h-9 sm:w-12 sm:h-12 mt-1.5 sm:mt-0.5 shrink-0">
+                  ${get3DIcon(c.icon, 'w-6 h-6 sm:w-9 sm:h-9')}
                 </div>
                 <div class="w-full px-0.5">
-                  <div class="text-[10.5px] sm:text-[13.5px] font-extrabold leading-tight">${escapeHtml(c.title)}</div>
-                  <div class="hidden sm:block text-[10.5px] mt-0.5 opacity-80" style="color: var(--text-muted);">${escapeHtml(c.sub)}</div>
+                  <div class="text-[9.5px] sm:text-[12px] font-extrabold leading-tight line-clamp-2">${escapeHtml(c.title)}</div>
+                  <div class="hidden sm:block text-[9.5px] mt-0.5 opacity-80 truncate" style="color: var(--text-muted);">${escapeHtml(c.sub)}</div>
                 </div>
               </button>
             `).join('')}
@@ -1646,7 +1807,10 @@
 
       return `<div class="flex justify-end">
         <div class="surface-card rounded-2xl p-3 max-w-[92%] text-xs leading-relaxed">
-          <div class="text-[10px] font-extrabold mb-1" style="color: var(--primary);">يامن • ${escapeHtml(m.time || '')}</div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="text-[10px] font-extrabold" style="color: var(--primary);">يامن • ${escapeHtml(m.time || '')}</div>
+            <button type="button" onclick="openLivePreviewFromYamen('${m.id}')" class="text-[9.5px] font-bold px-2 py-0.5 rounded-full badge-theme hover:opacity-85 transition shrink-0">▶ معاينة</button>
+          </div>
           <div class="whitespace-pre-line">${escapeHtml(m.text)}</div>
           ${actionHtml}
         </div>
@@ -1772,6 +1936,1090 @@
       msg.actionStatus = 'rejected';
       addLog('المالك', 'رفض إجراء مقترح من يامن', 'يامن', 'warn');
       saveState(); render();
+    }
+
+    // =====================================================================
+    // AUTOMATION VIEW (Micro-workflows + Webhooks — synced with Cloudflare Worker)
+    // =====================================================================
+    let workflowsLoadedOnce = false;
+
+    async function fetchWorkflowsFromWorker(silent = false) {
+      const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+      try {
+        const headers = { 'Accept': 'application/json' };
+        if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+        const res = await fetch(`${apiBase}/api/workflows`, { method: 'GET', headers });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.workflows)) state.workflows = data.workflows;
+        if (Array.isArray(data.runs)) state.workflowRuns = data.runs;
+        workflowsLoadedOnce = true;
+        saveState();
+        if (currentView === 'automation') render();
+        if (!silent) toast('تم تحديث مسارات الأتمتة من D1');
+      } catch (e) {
+        if (!silent) toast('تعذر جلب المسارات من Worker — تأكد من رفع الكود الموحّد', 'warn');
+      }
+    }
+
+    function renderAutomation() {
+      const wfs = Array.isArray(state.workflows) ? state.workflows : [];
+      const runs = Array.isArray(state.workflowRuns) ? state.workflowRuns : [];
+      const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+      if (!workflowsLoadedOnce && location.protocol.startsWith('http')) {
+        workflowsLoadedOnce = true;
+        setTimeout(() => fetchWorkflowsFromWorker(true), 50);
+      }
+
+      return `<div class="view-enter space-y-3 pb-4">
+        ${viewHeader('الأتمتة', 'إدارة Micro-workflows واستقبال Webhooks تلقائياً', `
+          <div class="flex gap-1.5">
+            <button onclick="fetchWorkflowsFromWorker(false)" class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold badge-theme">تحديث</button>
+            <button onclick="openAddWorkflowModal()" class="btn-primary text-[10.5px] font-bold px-3 py-1.5 rounded-xl">+ مسار جديد</button>
+          </div>
+        `)}
+
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 text-center">
+          <div class="surface-card rounded-2xl p-2.5"><div class="text-[9.5px]" style="color: var(--text-muted);">المسارات</div><div class="text-sm font-black mt-0.5" style="color: var(--primary);">${wfs.length}</div></div>
+          <div class="surface-card rounded-2xl p-2.5"><div class="text-[9.5px]" style="color: var(--text-muted);">المفعّلة</div><div class="text-sm font-black mt-0.5" style="color: #10b981;">${wfs.filter(w => w.enabled !== 0 && w.enabled !== false).length}</div></div>
+          <div class="surface-card rounded-2xl p-2.5"><div class="text-[9.5px]" style="color: var(--text-muted);">التشغيلات</div><div class="text-sm font-black mt-0.5" style="color: var(--primary);">${runs.length}</div></div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-3 space-y-1.5">
+          <div class="text-[11px] font-extrabold">رابط استقبال Webhooks الخارجية</div>
+          <div class="flex items-center gap-2">
+            <code dir="ltr" class="flex-1 text-[10px] px-2.5 py-1.5 rounded-lg truncate" style="background: var(--bg-surface-2); color: var(--primary);">${escapeHtml(apiBase)}/api/hooks/YOUR_KEY</code>
+            <button onclick="copyText('${escapeHtml(apiBase)}/api/hooks/my-hook', 'تم نسخ رابط Webhook')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold badge-theme shrink-0">نسخ</button>
+          </div>
+          <div class="text-[9.5px]" style="color: var(--text-muted);">محمي تلقائياً عبر <code>WEBHOOK_SECRET</code> أو <code>OWNER_TOKEN</code> في إعدادات Cloudflare.</div>
+        </div>
+
+        ${wfs.length === 0
+          ? emptyCard('لا توجد مسارات أتمتة بعد — ابدأ نظيفاً وأضف أول مسار تلقائي.', '+ إنشاء أول مسار', 'openAddWorkflowModal()')
+          : `<div class="space-y-2">
+              ${wfs.map(w => {
+                let steps = [];
+                try { steps = Array.isArray(w.steps) ? w.steps : JSON.parse(w.steps_json || '[]'); } catch (e) {}
+                const enabled = w.enabled !== 0 && w.enabled !== false;
+                return `<div class="surface-card rounded-2xl p-3 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-black truncate">${escapeHtml(w.name)}</div>
+                      <div class="text-[10px]" style="color: var(--text-muted);">المشغّل: ${escapeHtml(w.trigger_type || 'manual')}${w.trigger_key ? ' • ' + escapeHtml(w.trigger_key) : ''} • ${steps.length} خطوة</div>
+                    </div>
+                    <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background: ${enabled ? 'rgba(16,185,129,0.14)' : 'rgba(100,116,139,0.16)'}; color: ${enabled ? '#10b981' : 'var(--text-muted)'};">${enabled ? 'مفعّل' : 'متوقف'}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button onclick="runWorkflowNow('${w.id}')" class="btn-primary text-[10px] font-bold px-2.5 py-1 rounded-lg">▶ تشغيل الآن</button>
+                    <button onclick="deleteWorkflow('${w.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg text-white" style="background: var(--danger);">حذف</button>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>`
+        }
+
+        ${runs.length > 0 ? `
+          <div class="surface-card rounded-2xl p-3 space-y-2">
+            <div class="text-xs font-black">آخر عمليات التشغيل (${runs.length})</div>
+            <div class="space-y-1.5">
+              ${runs.slice(0, 8).map(r => `
+                <div class="rounded-xl p-2 text-[10.5px] flex items-center justify-between gap-2" style="background: var(--bg-surface-2);">
+                  <span class="truncate font-bold">${escapeHtml(r.summary || r.workflow_id || 'تشغيل')}</span>
+                  <span class="shrink-0 font-bold" style="color: ${r.status === 'ok' || r.status === 'success' ? '#10b981' : 'var(--danger)'};">${escapeHtml(r.status || 'ok')}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>`;
+    }
+
+    function openAddWorkflowModal() {
+      showModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black">إنشاء مسار أتمتة (Micro-workflow)</h2>
+            <button onclick="closeOverlayWithHistory('modal')" class="text-xs font-bold opacity-70">✕</button>
+          </div>
+          <form onsubmit="saveNewWorkflow(event)" class="space-y-2.5">
+            <div>
+              <label class="block text-[10.5px] font-bold mb-1">اسم المسار</label>
+              <input id="wf-name" required class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="مثال: إشعار صيانة + إعادة تحميل" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10.5px] font-bold mb-1">المشغّل</label>
+                <select id="wf-trigger" class="input-field w-full rounded-xl px-2.5 py-2 text-xs">
+                  <option value="manual">يدوي</option>
+                  <option value="webhook">Webhook</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-bold mb-1">مفتاح Webhook (اختياري)</label>
+                <input id="wf-key" dir="ltr" class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="my-hook" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold mb-1">الخطوة التنفيذية</label>
+              <select id="wf-step-type" class="input-field w-full rounded-xl px-2.5 py-2 text-xs">
+                <option value="broadcast">بث إشعار للتطبيقات</option>
+                <option value="force_reload">إعادة تحميل عن بُعد (Force Reload)</option>
+                <option value="toggle_app">إيقاف/تشغيل تطبيق</option>
+                <option value="webhook">إرسال Webhook خارجي (HTTPS)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold mb-1">عنوان الإشعار / رابط Webhook / معرّف التطبيق</label>
+              <input id="wf-step-target" class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="اكتب التفاصيل..." />
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-bold mb-1">نص الرسالة (اختياري)</label>
+              <textarea id="wf-step-body" rows="2" class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="نص الإشعار أو الملاحظة..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">حفظ المسار</button>
+          </form>
+        </div>
+      `);
+    }
+
+    async function saveNewWorkflow(e) {
+      e.preventDefault();
+      const name = document.getElementById('wf-name').value.trim();
+      const trigger_type = document.getElementById('wf-trigger').value;
+      const trigger_key = document.getElementById('wf-key').value.trim();
+      const stepType = document.getElementById('wf-step-type').value;
+      const target = document.getElementById('wf-step-target').value.trim();
+      const body = document.getElementById('wf-step-body').value.trim();
+
+      let step = { type: stepType };
+      if (stepType === 'broadcast') step = { type: 'broadcast', title: target || name, body: body || 'إشعار آلي من منظومة المستقبل', priority: 'normal', targets: 'all' };
+      else if (stepType === 'force_reload') step = { type: 'force_reload', appId: target || 'all' };
+      else if (stepType === 'toggle_app') step = { type: 'toggle_app', appId: target, status: 'paused' };
+      else if (stepType === 'webhook') step = { type: 'webhook', url: target, payload: { name, note: body } };
+
+      const wf = {
+        id: 'wf-' + Date.now(),
+        name,
+        trigger_type,
+        trigger_key,
+        steps: [step],
+        steps_json: JSON.stringify([step]),
+        enabled: 1
+      };
+      state.workflows.unshift(wf);
+      await syncWrite('/api/workflows', 'POST', wf);
+      addLog('المالك', `إنشاء مسار أتمتة: ${name}`, wf.id, 'success');
+      saveState(); closeOverlayWithHistory('modal'); render();
+      toast('تم حفظ مسار الأتمتة');
+    }
+
+    async function runWorkflowNow(id) {
+      const wf = (state.workflows || []).find(w => w.id === id);
+      if (!wf) return;
+      try {
+        const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+        const res = await fetch(`${apiBase}/api/workflows/run`, {
+          method: 'POST', headers, body: JSON.stringify({ workflowId: id })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        state.workflowRuns.unshift({ id: 'run-' + Date.now(), workflow_id: id, status: 'ok', summary: data.summary || `تم تشغيل: ${wf.name}` });
+        addLog('الأتمتة', `تشغيل مسار: ${wf.name}`, id, 'success');
+        saveState(); render();
+        toast('تم تنفيذ المسار بنجاح!');
+      } catch (e) {
+        toast('تعذر تشغيل المسار على Worker: ' + (e.message || ''), 'warn');
+      }
+    }
+
+    async function deleteWorkflow(id) {
+      state.workflows = (state.workflows || []).filter(w => w.id !== id);
+      await syncWrite('/api/workflows?id=' + encodeURIComponent(id), 'DELETE', null);
+      addLog('المالك', 'حذف مسار أتمتة', id, 'warn');
+      saveState(); render();
+      toast('تم حذف المسار');
+    }
+
+    // =====================================================================
+    // AGENTS TEAM VIEW — 15 Compact Cards (3x5 Zero Scroll) + Full-Page Views + 3D Offices
+    // =====================================================================
+    function futureCrestLogoSvg(sizeClass = 'w-8 h-8', uid = 'o') {
+      return `<svg class="${sizeClass} drop-shadow" viewBox="0 0 80 80" fill="none">
+        <defs>
+          <linearGradient id="cOut_${uid}" x1="12" y1="6" x2="68" y2="72" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="var(--primary-light)"/><stop offset="50%" stop-color="var(--primary)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
+          </linearGradient>
+          <linearGradient id="cRib_${uid}" x1="8" y1="54" x2="72" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="var(--accent)"/><stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="100%" stop-color="var(--primary-light)"/>
+          </linearGradient>
+          <radialGradient id="cSph_${uid}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="50%" stop-color="var(--primary-light)"/><stop offset="100%" stop-color="var(--primary-dark)"/>
+          </radialGradient>
+        </defs>
+        <path d="M40 5 L68 17 V37 C68 56 54 68 40 74 C26 68 12 56 12 37 V17 Z" fill="url(#cOut_${uid})"/>
+        <path d="M40 9 L64 19.5 V36.5 C64 53 52 63.5 40 69 Z" fill="#ffffff" fill-opacity="0.16"/>
+        <circle cx="40" cy="39" r="16" fill="url(#cSph_${uid})" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.4"/>
+        <path d="M18 45 C26 28, 54 22, 64 33" stroke="url(#cRib_${uid})" stroke-width="4" stroke-linecap="round"/>
+        <path d="M40 28 L42.8 35.2 L50 38 L42.8 40.8 L40 48 L37.2 40.8 L30 38 L37.2 35.2 Z" fill="#ffffff"/>
+      </svg>`;
+    }
+
+    function speakTextDirect(text, onStateChange = null) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text || ''));
+        const voices = window.speechSynthesis.getVoices() || [];
+        const arVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ar'));
+        if (arVoice) u.voice = arVoice;
+        u.lang = arVoice ? arVoice.lang : 'ar-SA';
+        u.rate = liveSpeechRate || 1.0;
+        if (onStateChange) onStateChange(true);
+        u.onend = () => { if (onStateChange) onStateChange(false); };
+        u.onerror = () => { if (onStateChange) onStateChange(false); };
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        if (onStateChange) onStateChange(false);
+      }
+    }
+
+    function setAgentSpeakingUi(isSpeaking) {
+      const box = document.getElementById('agent-speaking-wave');
+      if (box) box.classList.toggle('hidden', !isSpeaking);
+      const mouth = document.getElementById('office-agent-mouth');
+      if (mouth) mouth.classList.toggle('char-mouth-talking', !!isSpeaking);
+    }
+
+    function renderCartoonAvatar(opts) {
+      const { color = '#1877F2', hair = '#2d221c', skin = '#e7b996', glasses = false, view = 'front', delay = 0, mouthId = '' } = opts || {};
+      const bobStyle = `animation-delay: ${delay.toFixed(2)}s;`;
+      if (view === 'back') {
+        return `<g class="char-bob" style="${bobStyle}">
+          <rect x="-20" y="6" width="40" height="36" rx="11" fill="${color}" stroke="#0f172a" stroke-opacity="0.18"/>
+          <path d="M-24 22 L-16 14 L-16 32 L-24 30 Z" fill="${color}" opacity="0.88"/>
+          <path d="M24 22 L16 14 L16 32 L24 30 Z" fill="${color}" opacity="0.88"/>
+          <circle cx="0" cy="-12" r="15" fill="${skin}"/>
+          <path d="M-15 -11 C-16 -27, 16 -27, 15 -11 C15 -3, -15 -3, -15 -11 Z" fill="${hair}"/>
+          <rect x="-18" y="18" width="36" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+        </g>`;
+      }
+      return `<g class="char-bob" style="${bobStyle}">
+        <rect x="-21" y="12" width="42" height="34" rx="10" fill="#1e293b" opacity="0.92"/>
+        <path d="M-22 14 C-22 4, 22 4, 22 14 L19 42 H-19 Z" fill="${color}" stroke="#0f172a" stroke-opacity="0.16"/>
+        <rect x="-5" y="1" width="10" height="9" rx="3" fill="${skin}"/>
+        <circle cx="-15" cy="-12" r="3.2" fill="${skin}"/>
+        <circle cx="15" cy="-12" r="3.2" fill="${skin}"/>
+        <circle cx="0" cy="-12" r="15.5" fill="${skin}"/>
+        <path d="M-16 -14 C-16 -30, 16 -30, 16 -14 C12 -21, -12 -21, -16 -14 Z" fill="${hair}"/>
+        <circle class="char-eye" cx="-5.5" cy="-12" r="2" fill="#111827"/>
+        <circle class="char-eye" cx="5.5" cy="-12" r="2" fill="#111827"/>
+        ${glasses ? `<rect x="-11" y="-16" width="9.5" height="7.5" rx="2.5" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+          <rect x="1.5" y="-16" width="9.5" height="7.5" rx="2.5" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="-1.5" y1="-12.5" x2="1.5" y2="-12.5" stroke="#1e293b" stroke-width="1.6"/>` : ''}
+        <ellipse ${mouthId ? `id="${mouthId}"` : ''} cx="0" cy="-5" rx="4.2" ry="1.8" fill="#7c2d12" opacity="0.88"/>
+        <rect x="-10" y="12" width="20" height="5" rx="2.5" fill="#ffffff" opacity="0.22"/>
+      </g>`;
+    }
+
+    function renderGroupOffice3DSvg(team) {
+      const pick = (id, fallbackIdx) => team.find(a => a.id === id) || team[fallbackIdx] || { id: 'ag-' + fallbackIdx, name: 'وكيل', color: '#1877F2' };
+      const top1 = pick('agent-1', 0); // مهندس التطبيقات
+      const top2 = pick('agent-2', 1); // مهندس البيانات
+      const top3 = pick('agent-3', 2); // مراقب الجودة
+      const leftAg = pick('agent-7', 6); // يامن
+      const rightAg = pick('agent-8', 7); // مانيوس / الذراع التنفيذي
+      const bot1 = pick('agent-4', 3); // مهندس الأتمتة
+      const bot2 = pick('agent-5', 4); // خبير الوثائق والإدارة
+      const bot3 = pick('agent-6', 5); // محلل الأعمال والبيانات
+
+      const labelPill = (ag, x, y, text, w = 96) => {
+        const safe = escapeHtml(text);
+        return `<g onclick="openTeamSubView('agent:${ag.id}')" style="cursor:pointer;">
+          <rect x="${x - w/2}" y="${y - 12}" width="${w}" height="21" rx="10.5" fill="#0f172a" fill-opacity="0.86" stroke="${ag.color || '#60a5fa'}" stroke-width="1.2"/>
+          <text x="${x}" y="${y + 2}" text-anchor="middle" fill="#ffffff" font-size="9.2" font-weight="800" font-family="Cairo, Tajawal, Arial">${safe}</text>
+        </g>`;
+      };
+
+      const plant = (x, y) => `<g transform="translate(${x},${y})">
+        <path d="M-12 18 L12 18 L9 38 H-9 Z" fill="#9a5b2c"/>
+        <ellipse cx="0" cy="6" rx="17" ry="15" fill="#2e8b3c"/>
+        <ellipse cx="-8" cy="2" rx="10" ry="11" fill="#3fa34d"/>
+        <ellipse cx="8" cy="10" rx="10" ry="9" fill="#246e30"/>
+      </g>`;
+
+      return `<svg viewBox="0 0 640 420" class="w-full h-auto block select-none rounded-2xl" style="background:#0f1d35;">
+        <defs>
+          <linearGradient id="wallBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9d5e2"/><stop offset="100%" stop-color="#9fb0c4"/></linearGradient>
+          <linearGradient id="floorBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9e8268"/><stop offset="100%" stop-color="#7c634d"/></linearGradient>
+          <linearGradient id="tableTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9c6a43"/><stop offset="100%" stop-color="#6d4628"/></linearGradient>
+          <linearGradient id="winSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+        </defs>
+
+        <!-- Room Floor & Rug -->
+        <polygon points="0,250 640,250 640,420 0,420" fill="url(#floorBg)"/>
+        <polygon points="105,215 535,215 595,355 45,355" fill="#334f6e" opacity="0.92" stroke="#476c94" stroke-width="2"/>
+
+        <!-- Back & Side Walls -->
+        <polygon points="65,42 575,42 575,215 65,215" fill="url(#wallBg)"/>
+        <polygon points="0,0 65,42 65,215 0,250" fill="#8b9db2"/>
+        <polygon points="640,0 575,42 575,215 640,250" fill="#7c8fa6"/>
+
+        <!-- Left Bookshelf (colorful books like original room!) -->
+        <g transform="translate(8,78)">
+          <polygon points="0,0 44,24 44,132 0,115" fill="#6b4423"/>
+          <rect x="6" y="18" width="8" height="22" rx="1" fill="#ef4444"/><rect x="15" y="21" width="7" height="19" rx="1" fill="#3b82f6"/>
+          <rect x="24" y="25" width="8" height="18" rx="1" fill="#facc15"/><rect x="33" y="28" width="7" height="17" rx="1" fill="#10b981"/>
+          <rect x="6" y="54" width="9" height="20" rx="1" fill="#38bdf8"/><rect x="16" y="57" width="8" height="19" rx="1" fill="#a855f7"/>
+          <rect x="26" y="61" width="7" height="18" rx="1" fill="#f97316"/><rect x="34" y="64" width="6" height="17" rx="1" fill="#ef4444"/>
+          <rect x="6" y="88" width="8" height="20" rx="1" fill="#22c55e"/><rect x="16" y="92" width="9" height="18" rx="1" fill="#eab308"/>
+          <rect x="27" y="95" width="7" height="18" rx="1" fill="#3b82f6"/>
+        </g>
+
+        <!-- Windows & Wall Clock -->
+        <rect x="108" y="76" width="96" height="62" rx="4" fill="url(#winSky)" stroke="#e2e8f0" stroke-width="4"/>
+        <line x1="156" y1="76" x2="156" y2="138" stroke="#e2e8f0" stroke-width="2.5"/>
+        <rect x="436" y="76" width="96" height="62" rx="4" fill="url(#winSky)" stroke="#e2e8f0" stroke-width="4"/>
+        <line x1="484" y1="76" x2="484" y2="138" stroke="#e2e8f0" stroke-width="2.5"/>
+        <circle cx="420" cy="64" r="14" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+        <line x1="420" y1="64" x2="420" y2="55" stroke="#0f172a" stroke-width="2"/>
+        <line x1="420" y1="64" x2="426" y2="66" stroke="#0f172a" stroke-width="2"/>
+
+        <!-- Center Wall Monitor with Future System Crest Logo -->
+        <rect x="236" y="54" width="168" height="106" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+        <rect x="244" y="62" width="152" height="90" rx="6" fill="#1877F2"/>
+        <g transform="translate(284,71) scale(0.9)">
+          <path d="M40 5 L68 17 V37 C68 56 54 68 40 74 C26 68 12 56 12 37 V17 Z" fill="#60a5fa" stroke="#fff" stroke-width="2"/>
+          <circle cx="40" cy="39" r="15" fill="#1d4ed8" stroke="#fff" stroke-opacity="0.7" stroke-width="1.5"/>
+          <path d="M18 45 C26 28, 54 22, 64 33" stroke="#fff" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+          <path d="M40 28 L42.8 35.2 L50 38 L42.8 40.8 L40 48 L37.2 40.8 L30 38 L37.2 35.2 Z" fill="#fff"/>
+        </g>
+
+        <!-- Potted Plants -->
+        ${plant(92, 165)}
+        ${plant(548, 165)}
+
+        <!-- Top Row Seated Agents (facing forward) -->
+        <g transform="translate(226,184)" onclick="openTeamSubView('agent:${top1.id}')" style="cursor:pointer;">
+          ${renderCartoonAvatar({ color: top1.color || '#2563eb', hair: '#27272a', skin: '#e7b996', delay: 0.0 })}
+        </g>
+        <g transform="translate(320,180)" onclick="openTeamSubView('agent:${top2.id}')" style="cursor:pointer;">
+          ${renderCartoonAvatar({ color: top2.color || '#0ea5e9', hair: '#5b3a29', skin: '#e0ab84', glasses: true, delay: 0.45 })}
+        </g>
+        <g transform="translate(414,184)" onclick="openTeamSubView('agent:${top3.id}')" style="cursor:pointer;">
+          ${renderCartoonAvatar({ color: top3.color || '#10b981', hair: '#1e1b18', skin: '#f0c8a8', delay: 0.9 })}
+        </g>
+
+        <!-- Central Wooden Conference Table -->
+        <polygon points="158,218 482,218 520,282 120,282" fill="url(#tableTop)" stroke="#4d2f18" stroke-width="2"/>
+        <rect x="120" y="282" width="400" height="14" rx="2" fill="#4d2f18"/>
+        <!-- Table Laptops & Coffee Mugs -->
+        <g fill="#cbd5e1" stroke="#334155" stroke-width="1">
+          <rect x="205" y="224" width="38" height="22" rx="2"/><rect x="301" y="222" width="38" height="22" rx="2"/><rect x="397" y="224" width="38" height="22" rx="2"/>
+        </g>
+        <g fill="#f8fafc" stroke="#94a3b8" stroke-width="0.8">
+          <rect x="255" y="232" width="9" height="11" rx="2"/><rect x="352" y="232" width="9" height="11" rx="2"/><rect x="180" y="255" width="9" height="11" rx="2"/><rect x="448" y="255" width="9" height="11" rx="2"/>
+        </g>
+
+        <!-- Left & Right Head Agents -->
+        <g transform="translate(110,240)" onclick="openTeamSubView('agent:${leftAg.id}')" style="cursor:pointer;">
+          ${renderCartoonAvatar({ color: '#f59e0b', hair: '#2c1e16', skin: '#e6b895', delay: 0.25 })}
+        </g>
+        <g transform="translate(530,240)" onclick="openTeamSubView('agent:${rightAg.id}')" style="cursor:pointer;">
+          ${renderCartoonAvatar({ color: '#84cc16', hair: '#1f2937', skin: '#dfaa83', delay: 0.65 })}
+        </g>
+
+        <!-- Bottom Row Seated Agents (back view like original!) -->
+        <g transform="translate(208,304)" onclick="openTeamSubView('agent:${bot1.id}')" style="cursor:pointer;">
+          ${renderCartoonAvatar({ color: bot1.color || '#8b5cf6', hair: '#18181b', skin: '#e7b996', view: 'back', delay: 0.15 })}
+        </g>
+        <g transform="translate(320,308)" onclick="openTeamSubView('agent:${bot2.id}')" style="cursor:pointer;">
+          ${renderCartoonAvatar({ color: bot2.color || '#06b6d4', hair: '#3b2f2f', skin: '#f1c7a5', view: 'back', delay: 0.55 })}
+        </g>
+        <g transform="translate(432,304)" onclick="openTeamSubView('agent:${bot3.id}')" style="cursor:pointer;">
+          ${renderCartoonAvatar({ color: bot3.color || '#ec4899', hair: '#5c3c24', skin: '#e0ad89', view: 'back', delay: 0.95 })}
+        </g>
+
+        <!-- CLEAN NON-OVERLAPPING NAME TAGS -->
+        ${labelPill(top1, 204, 150, 'مهندس التطبيقات', 98)}
+        ${labelPill(top2, 320, 127, 'مهندس البيانات', 92)}
+        ${labelPill(top3, 436, 150, 'مراقب الجودة', 88)}
+        ${labelPill(leftAg, 66, 202, 'يامن', 58)}
+        ${labelPill(rightAg, 570, 202, 'الذراع التنفيذي', 90)}
+        ${labelPill(bot1, 198, 376, 'مهندس الأتمتة', 94)}
+        ${labelPill(bot2, 320, 396, 'خبير الوثائق', 86)}
+        ${labelPill(bot3, 442, 376, 'محلل الأعمال', 88)}
+      </svg>`;
+    }
+
+    function renderSingleOffice3DSvg(ag) {
+      const shirt = ag.color || '#1877F2';
+      const hair = ag.id === 'agent-2' ? '#5b3a29' : ag.id === 'agent-6' ? '#4a3121' : '#1f2937';
+      const glasses = ag.id === 'agent-2' || ag.id === 'agent-3' || ag.id === 'agent-6';
+      return `<svg viewBox="0 0 420 220" class="w-full h-auto block select-none rounded-2xl" style="background:#0f1d35;">
+        <defs>
+          <linearGradient id="swWall_${ag.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9d5e2"/><stop offset="100%" stop-color="#96a9be"/></linearGradient>
+          <linearGradient id="swFloor_${ag.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9c8168"/><stop offset="100%" stop-color="#755c46"/></linearGradient>
+          <linearGradient id="swDesk_${ag.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9c6a43"/><stop offset="100%" stop-color="#694326"/></linearGradient>
+        </defs>
+        <rect x="0" y="0" width="420" height="150" fill="url(#swWall_${ag.id})"/>
+        <rect x="0" y="150" width="420" height="70" fill="url(#swFloor_${ag.id})"/>
+        <!-- Window -->
+        <rect x="26" y="34" width="84" height="58" rx="4" fill="#7dd3fc" stroke="#f1f5f9" stroke-width="3.5"/>
+        <line x1="68" y1="34" x2="68" y2="92" stroke="#f1f5f9" stroke-width="2"/>
+        <!-- Clock -->
+        <circle cx="330" cy="48" r="13" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+        <line x1="330" y1="48" x2="330" y2="40" stroke="#0f172a" stroke-width="1.8"/>
+        <line x1="330" y1="48" x2="336" y2="50" stroke="#0f172a" stroke-width="1.8"/>
+        <!-- Persistent Future System Crest Monitor -->
+        <rect x="148" y="20" width="124" height="78" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="154" y="26" width="112" height="66" rx="5" fill="#1877F2"/>
+        <g transform="translate(184,31) scale(0.65)">
+          <path d="M40 5 L68 17 V37 C68 56 54 68 40 74 C26 68 12 56 12 37 V17 Z" fill="#60a5fa" stroke="#fff" stroke-width="2"/>
+          <circle cx="40" cy="39" r="15" fill="#1d4ed8" stroke="#fff" stroke-opacity="0.7" stroke-width="1.5"/>
+          <path d="M18 45 C26 28, 54 22, 64 33" stroke="#fff" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+          <path d="M40 28 L42.8 35.2 L50 38 L42.8 40.8 L40 48 L37.2 40.8 L30 38 L37.2 35.2 Z" fill="#fff"/>
+        </g>
+        <!-- Bookshelf & Plant -->
+        <rect x="352" y="64" width="52" height="86" rx="3" fill="#6b4423"/>
+        <rect x="358" y="74" width="10" height="20" fill="#ef4444"/><rect x="370" y="76" width="9" height="18" fill="#3b82f6"/><rect x="381" y="72" width="10" height="22" fill="#facc15"/>
+        <rect x="358" y="108" width="11" height="20" fill="#10b981"/><rect x="372" y="111" width="10" height="17" fill="#a855f7"/><rect x="384" y="109" width="9" height="19" fill="#f97316"/>
+        <g transform="translate(56,120)">
+          <path d="M-12 16 L12 16 L9 34 H-9 Z" fill="#9a5b2c"/>
+          <ellipse cx="0" cy="4" rx="16" ry="14" fill="#2e8b3c"/>
+          <ellipse cx="-8" cy="1" rx="9" ry="10" fill="#3fa34d"/>
+        </g>
+        <!-- Cartoon Agent Sitting Naturally Behind Desk (Always Visible!) -->
+        <g transform="translate(210,126) scale(1.22)">
+          ${renderCartoonAvatar({ color: shirt, hair, skin: '#e7b996', glasses, delay: 0.1, mouthId: 'office-agent-mouth' })}
+        </g>
+        <!-- Executive Wooden Desk -->
+        <polygon points="88,154 332,154 356,192 64,192" fill="url(#swDesk_${ag.id})" stroke="#4d2f18" stroke-width="2"/>
+        <rect x="64" y="192" width="292" height="22" rx="2" fill="#4d2f18"/>
+        <!-- Laptop & Coffee Mug -->
+        <rect x="178" y="144" width="64" height="32" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+        <rect x="183" y="148" width="54" height="23" rx="2" fill="#1e293b"/>
+        <rect x="190" y="153" width="28" height="3" rx="1.5" fill="${shirt}"/>
+        <rect x="190" y="159" width="38" height="2.5" rx="1.2" fill="#94a3b8"/>
+        <rect x="268" y="156" width="14" height="18" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M282 160 C288 160, 288 170, 282 170" fill="none" stroke="#94a3b8" stroke-width="2"/>
+        <!-- Nameplate on Desk -->
+        <rect x="128" y="197" width="164" height="14" rx="4" fill="#0f172a" stroke="${shirt}" stroke-width="1"/>
+        <text x="210" y="207" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800" font-family="Cairo, Tajawal, Arial">${escapeHtml(ag.name)}</text>
+      </svg>`;
+    }
+
+    function renderTeam() {
+      if (selectedTeamSubView) return renderTeamSubView(selectedTeamSubView);
+
+      const team = Array.isArray(state.agentTeam) ? state.agentTeam : [];
+      const tasks = Array.isArray(state.teamTasks) ? state.teamTasks : [];
+      const reports = Array.isArray(state.teamReports) ? state.teamReports : [];
+      const approvals = Array.isArray(state.teamApprovals) ? state.teamApprovals : [];
+      const pendingTasks = tasks.filter(t => t.status !== 'done').length;
+
+      // Exactly 15 cards = 3 per row x 5 rows (fits 100dvh, zero scroll)
+      const cards = [
+        ...team.slice(0, 8).map(ag => ({
+          id: `agent:${ag.id}`,
+          title: ag.name,
+          emoji: ag.emoji || '🤖',
+          color: ag.color || 'var(--primary)',
+          badge: ag.isManager ? 'موحّد' : `${tasks.filter(t => t.agentId === ag.id).length}`
+        })),
+        { id: 'add-task',     title: '+ إضافة مهمة',  emoji: '➕', color: '#1877F2', badge: 'جديد', highlight: true },
+        { id: 'tasks',        title: 'المهام',        emoji: '✅', color: '#10b981', badge: `${tasks.length}` },
+        { id: 'reports',      title: 'التقارير',      emoji: '📄', color: '#06b6d4', badge: `${reports.length}` },
+        { id: 'approvals',    title: 'الاعتمادات',    emoji: '🛡️', color: '#f59e0b', badge: `${approvals.length}` },
+        { id: 'integrations', title: 'التكاملات',     emoji: '🔗', color: '#8b5cf6', badge: `${state.apps.length}` },
+        { id: 'schedule',     title: 'جدول المتابعة', emoji: '📅', color: '#0ea5e9', badge: `${pendingTasks}` },
+        { id: 'office3d',     title: 'المكتب 3D',     emoji: '🏢', color: '#2563eb', badge: 'مباشر', highlight: true }
+      ];
+
+      return `<div class="view-enter flex flex-col gap-1.5 h-full min-h-0">
+        <!-- Minimal Header (NO +مهمة button, NO filter bar, NO go-to-Yamen card) -->
+        <div class="flex items-center gap-2 shrink-0 py-0.5">
+          <button onclick="goBack()" class="p-1.5 rounded-xl surface-card hover:opacity-85 transition shrink-0" title="رجوع">
+            <svg class="w-4 h-4" style="color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-xs sm:text-sm font-black truncate">فريق الوكلاء</h1>
+            <p class="text-[9px] sm:text-[10px] truncate" style="color: var(--text-muted);">اضغط أي بطاقة لفتحها في صفحة كاملة</p>
+          </div>
+        </div>
+
+        <!-- 15 COMPACT CARDS (3 per row x 5 rows — Zero Scroll) -->
+        <section class="flex-1 min-h-0 grid grid-cols-3 grid-rows-5 gap-1.5 sm:gap-2 pb-1">
+          ${cards.map(c => `
+            <button onclick="openTeamSubView('${c.id}')" class="surface-card surface-card-interactive rounded-xl sm:rounded-2xl px-1.5 py-1 flex flex-col items-center justify-center text-center gap-0.5 relative h-full min-h-0 focus:outline-none"
+              ${c.highlight ? 'style="border-color: var(--primary);"' : ''}>
+              <span class="absolute top-1 left-1 text-[7.5px] sm:text-[9px] font-bold px-1.5 py-0 rounded-full badge-theme leading-tight">${escapeHtml(c.badge)}</span>
+              <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center text-base sm:text-lg shrink-0" style="background: ${c.color}20; color: ${c.color};">
+                ${c.emoji}
+              </div>
+              <div class="text-[8.5px] sm:text-[11px] font-extrabold leading-tight line-clamp-2 w-full">${escapeHtml(c.title)}</div>
+            </button>
+          `).join('')}
+        </section>
+      </div>`;
+    }
+
+    function renderTeamSubView(sub) {
+      const team = Array.isArray(state.agentTeam) ? state.agentTeam : [];
+      const tasks = Array.isArray(state.teamTasks) ? state.teamTasks : [];
+      const reports = Array.isArray(state.teamReports) ? state.teamReports : [];
+      const approvals = Array.isArray(state.teamApprovals) ? state.teamApprovals : [];
+
+      // 1) GROUP 3D OFFICE (Cartoon Conference Room like original app, non-overlapping labels!)
+      if (sub === 'office3d') {
+        return `<div class="view-enter space-y-2.5 pb-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <button onclick="goBack()" class="p-1.5 rounded-xl surface-card hover:opacity-85 transition shrink-0" title="رجوع">
+                <svg class="w-4 h-4" style="color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+              <div class="min-w-0">
+                <h1 class="text-xs sm:text-sm font-black truncate">غرفة الوكلاء — المكتب 3D</h1>
+                <p class="text-[9.5px] truncate" style="color: var(--text-muted);">اضغط أي شخصية أو اسم لدخول مكتب الوكيل الخاص</p>
+              </div>
+            </div>
+            <span class="text-[9.5px] font-bold px-2.5 py-1 rounded-full shrink-0" style="background: rgba(16,185,129,0.14); color: #10b981;">● ${team.length} متصل</span>
+          </div>
+          <div class="office-3d-stage rounded-3xl p-2 shadow-xl">
+            ${renderGroupOffice3DSvg(team)}
+          </div>
+          <div class="surface-card rounded-2xl p-2.5 text-[10.5px] font-bold text-center" style="color: var(--text-muted);">تم ترتيب الأسماء بدون أي تداخل — كل شخصية داخل الغرفة تتحرك بحركة طبيعية خفيفة.</div>
+        </div>`;
+      }
+
+      // 2) INDIVIDUAL AGENT 3D OFFICE (with logo + subtle animation + task assignment + spoken report)
+      if (sub.startsWith('agent:')) {
+        const agId = sub.slice(6);
+        const ag = team.find(a => a.id === agId) || team[0];
+        if (!ag) return emptyCard('الوكيل غير موجود.');
+        const agTasks = tasks.filter(t => t.agentId === ag.id);
+        const agReports = reports.filter(r => r.agentId === ag.id);
+
+        const statusLine = agTasks.some(t => t.status === 'in_progress')
+          ? 'يعمل الآن على مهمة جارية'
+          : 'متصل في مكتبه • جاهز لاستلام المهام';
+
+        return `<div class="view-enter flex flex-col gap-2.5 h-full min-h-0">
+          <!-- Fixed Top Bar + Pinned 3D Office Stage (Does NOT scroll!) -->
+          <div class="shrink-0 space-y-2">
+            <div class="flex items-center gap-2">
+              <button onclick="goBack()" class="p-1.5 rounded-xl surface-card hover:opacity-85 transition shrink-0" title="رجوع">
+                <svg class="w-4 h-4" style="color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+              <div class="min-w-0">
+                <h1 class="text-xs sm:text-sm font-black truncate">${escapeHtml(ag.name)}</h1>
+                <p class="text-[9.5px] truncate" style="color: var(--text-muted);">${escapeHtml(ag.specialty || ag.role)}</p>
+              </div>
+            </div>
+
+            <!-- Personal Cartoon 3D Office Stage (Pinned & Stationary) -->
+            <div class="office-3d-stage rounded-3xl p-1.5 relative">
+              ${renderSingleOffice3DSvg(ag)}
+              <div class="absolute top-3 left-3 flex items-center gap-1.5 z-10">
+                <span class="inline-flex items-center gap-1 text-[8.5px] font-bold px-2 py-0.5 rounded-full bg-slate-900/80 text-emerald-300 border border-emerald-400/40">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${statusLine.split('•')[0].trim()}
+                </span>
+                <div id="agent-speaking-wave" class="hidden flex items-end gap-0.5 h-5 px-2 py-0.5 rounded-full bg-emerald-500/85 text-white">
+                  <span class="speak-bar" style="background:#fff; animation-delay:0s;"></span>
+                  <span class="speak-bar" style="background:#fff; animation-delay:0.15s;"></span>
+                  <span class="speak-bar" style="background:#fff; animation-delay:0.3s;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Only This Lower Panel Scrolls! -->
+          <div class="flex-1 min-h-0 overflow-y-auto space-y-2.5 pb-4">
+          <!-- Direct Special Task inside Agent's Office (speaks report aloud immediately!) -->
+          <form onsubmit="submitAgentOfficeTask(event, '${ag.id}')" class="surface-card rounded-2xl p-3 space-y-2">
+            <div class="text-xs font-black">إعطاء مهمة خاصة (يرد بالتقرير صوتاً وكتابة)</div>
+            <input id="office-task-title" required class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="اكتب المهمة الخاصة لـ ${escapeHtml(ag.name)}..." />
+            <textarea id="office-task-notes" rows="2" class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="تفاصيل أو ملاحظات إضافية (اختياري)..."></textarea>
+            <div class="flex gap-2">
+              <button type="submit" class="btn-primary flex-1 py-2 rounded-xl text-xs font-bold">إرسال وتشغيل التقرير الصوتي</button>
+              <button type="button" onclick="stopLiveSpeech(); setAgentSpeakingUi(false);" class="px-3 py-2 rounded-xl text-xs font-bold text-white" style="background: var(--danger);">إيقاف الصوت</button>
+            </div>
+          </form>
+
+          <!-- Agent's Reports -->
+          <div class="surface-card rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-black">تقارير الوكيل (${agReports.length})</div>
+              <button onclick="openTeamSubView('add-report:${ag.id}')" class="text-[10px] font-bold px-2.5 py-1 rounded-lg badge-theme">+ تقرير</button>
+            </div>
+            ${agReports.length === 0
+              ? `<div class="text-[11px] text-center py-2" style="color: var(--text-muted);">لا توجد تقارير لهذا الوكيل بعد.</div>`
+              : agReports.map(r => `
+                <div class="rounded-xl p-2.5 space-y-1.5" style="background: var(--bg-surface-2);">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-black truncate">${escapeHtml(r.title)}</div>
+                    <button onclick="openLivePreviewFromReport('${r.id}')" class="btn-primary text-[9.5px] font-bold px-2.5 py-1 rounded-full shrink-0">▶ استمع</button>
+                  </div>
+                  <p class="text-[10px] leading-relaxed whitespace-pre-line" style="color: var(--text-muted);">${escapeHtml(r.content)}</p>
+                </div>
+              `).join('')
+            }
+          </div>
+
+          <!-- Agent's Tasks -->
+          <div class="surface-card rounded-2xl p-3 space-y-2">
+            <div class="text-xs font-black">مهام الوكيل (${agTasks.length})</div>
+            ${agTasks.length === 0
+              ? `<div class="text-[11px] text-center py-2" style="color: var(--text-muted);">لا توجد مهام مسندة له حالياً.</div>`
+              : agTasks.map(t => `
+                <div class="rounded-xl p-2.5 flex items-center justify-between gap-2" style="background: var(--bg-surface-2);">
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-bold truncate">${escapeHtml(t.title)}</div>
+                    <div class="text-[9.5px]" style="color: var(--text-muted);">${escapeHtml(t.date || '')}</div>
+                  </div>
+                  <select onchange="updateTeamTaskStatus('${t.id}', this.value)" class="input-field rounded-lg px-2 py-1 text-[10px] font-bold">
+                    <option value="pending" ${t.status === 'pending' ? 'selected' : ''}>قيد الانتظار</option>
+                    <option value="in_progress" ${t.status === 'in_progress' ? 'selected' : ''}>جاري</option>
+                    <option value="done" ${t.status === 'done' ? 'selected' : ''}>مكتمل</option>
+                  </select>
+                </div>
+              `).join('')
+            }
+          </div>
+          </div>
+        </div>`;
+      }
+
+      // 3) FULL-PAGE ADD TASK
+      if (sub === 'add-task') {
+        return `<div class="view-enter space-y-3 pb-4">
+          ${viewHeader('إضافة مهمة جديدة', 'إسناد مهمة لأي وكيل في صفحة كاملة')}
+          <form onsubmit="saveTeamTask(event)" class="surface-card rounded-2xl p-4 space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold mb-1">اختر الوكيل</label>
+              <select id="tm-agent" class="input-field w-full rounded-xl px-3 py-2.5 text-xs">
+                ${team.map(a => `<option value="${a.id}">${a.emoji || ''} ${escapeHtml(a.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">عنوان المهمة</label>
+              <input id="tm-title" required class="input-field w-full rounded-xl px-3 py-2.5 text-xs" placeholder="اكتب المهمة..." />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">تفاصيل إضافية (اختياري)</label>
+              <textarea id="tm-notes" rows="3" class="input-field w-full rounded-xl px-3 py-2.5 text-xs" placeholder="أي شروط أو مخرجات مطلوبة..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">حفظ وإسناد المهمة</button>
+          </form>
+        </div>`;
+      }
+
+      // 4) FULL-PAGE TASKS LIST
+      if (sub === 'tasks') {
+        return `<div class="view-enter space-y-3 pb-4">
+          ${viewHeader('المهام', `إجمالي المهام: ${tasks.length}`)}
+          ${tasks.length === 0
+            ? emptyCard('لا توجد مهام بعد — يبدأ الفريق نظيفاً بالكامل.', '+ إضافة أول مهمة', "openTeamSubView('add-task')")
+            : `<div class="space-y-2">
+                ${tasks.map(t => {
+                  const ag = team.find(a => a.id === t.agentId);
+                  return `<div class="surface-card rounded-2xl p-3 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-xs font-black">${escapeHtml(t.title)}</div>
+                        <div class="text-[10px]" style="color: var(--text-muted);">${ag ? escapeHtml(ag.name) : 'غير محدد'} • ${escapeHtml(t.date || '')}</div>
+                      </div>
+                      <select onchange="updateTeamTaskStatus('${t.id}', this.value)" class="input-field rounded-lg px-2 py-1 text-[10px] font-bold">
+                        <option value="pending" ${t.status === 'pending' ? 'selected' : ''}>قيد الانتظار</option>
+                        <option value="in_progress" ${t.status === 'in_progress' ? 'selected' : ''}>جاري</option>
+                        <option value="done" ${t.status === 'done' ? 'selected' : ''}>مكتمل</option>
+                      </select>
+                    </div>
+                    ${t.notes ? `<div class="text-[10.5px] leading-relaxed" style="color: var(--text-muted);">${escapeHtml(t.notes)}</div>` : ''}
+                    <div class="flex gap-1.5">
+                      ${ag ? `<button onclick="openTeamSubView('agent:${ag.id}')" class="text-[9.5px] font-bold px-2.5 py-1 rounded-lg badge-theme">فتح مكتبه 3D</button>` : ''}
+                      <button onclick="deleteTeamTask('${t.id}')" class="text-[9.5px] font-bold px-2.5 py-1 rounded-lg text-white" style="background: var(--danger);">حذف</button>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>`
+          }
+        </div>`;
+      }
+
+      // 5) FULL-PAGE ADD REPORT
+      if (sub === 'add-report' || sub.startsWith('add-report:')) {
+        const defaultAgentId = sub.includes(':') ? sub.split(':')[1] : '';
+        return `<div class="view-enter space-y-3 pb-4">
+          ${viewHeader('إضافة تقرير جديد', 'حفظ تقرير قابل للمعاينة والاستماع المباشر')}
+          <form onsubmit="saveTeamReport(event)" class="surface-card rounded-2xl p-4 space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold mb-1">الوكيل</label>
+              <select id="rp-agent" class="input-field w-full rounded-xl px-3 py-2.5 text-xs">
+                ${team.map(a => `<option value="${a.id}" ${a.id === defaultAgentId ? 'selected' : ''}>${a.emoji || ''} ${escapeHtml(a.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">عنوان التقرير</label>
+              <input id="rp-title" required class="input-field w-full rounded-xl px-3 py-2.5 text-xs" placeholder="عنوان التقرير..." />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold mb-1">محتوى التقرير</label>
+              <textarea id="rp-content" required rows="5" class="input-field w-full rounded-xl px-3 py-2.5 text-xs" placeholder="اكتب التقرير..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">حفظ التقرير</button>
+          </form>
+        </div>`;
+      }
+
+      // 6) FULL-PAGE REPORTS
+      if (sub === 'reports') {
+        return `<div class="view-enter space-y-3 pb-4">
+          ${viewHeader('التقارير', `إجمالي التقارير: ${reports.length}`, `<button onclick="openTeamSubView('add-report')" class="btn-primary text-[10.5px] font-bold px-3 py-1.5 rounded-xl">+ تقرير</button>`)}
+          ${reports.length === 0
+            ? emptyCard('لا توجد تقارير محفوظة بعد.', '+ إضافة أول تقرير', "openTeamSubView('add-report')")
+            : `<div class="space-y-2">
+                ${reports.map(r => {
+                  const ag = team.find(a => a.id === r.agentId);
+                  return `<div class="surface-card rounded-2xl p-3 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-xs font-black">${escapeHtml(r.title)}</div>
+                        <div class="text-[10px]" style="color: var(--text-muted);">${ag ? escapeHtml(ag.name) : 'فريق المستقبل'} • ${escapeHtml(r.date || '')}</div>
+                      </div>
+                      <button onclick="openLivePreviewFromReport('${r.id}')" class="btn-primary text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">▶ معاينة</button>
+                    </div>
+                    <p class="text-[10.5px] leading-relaxed whitespace-pre-line" style="color: var(--text-muted);">${escapeHtml(r.content)}</p>
+                    <div class="flex gap-1.5">
+                      <button onclick="deleteTeamReport('${r.id}')" class="text-[9.5px] font-bold px-2.5 py-1 rounded-lg text-white" style="background: var(--danger);">حذف</button>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>`
+          }
+        </div>`;
+      }
+
+      // 7) FULL-PAGE APPROVALS
+      if (sub === 'approvals') {
+        return `<div class="view-enter space-y-3 pb-4">
+          ${viewHeader('الاعتمادات', 'طلبات اعتماد المالك للوكلاء')}
+          ${approvals.length === 0
+            ? emptyCard('لا توجد طلبات اعتماد معلّقة حالياً.')
+            : `<div class="space-y-2">
+                ${approvals.map(a => `<div class="surface-card rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-black">${escapeHtml(a.title)}</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(a.status || 'pending')}</div>
+                  </div>
+                  <button onclick="openLivePreview({ title: '${escapeHtml(a.title)}', speaker: 'طلب اعتماد', content: '${escapeHtml(a.body || a.title)}' })" class="badge-theme text-[10px] font-bold px-2.5 py-1 rounded-full">معاينة</button>
+                </div>`).join('')}
+              </div>`
+          }
+        </div>`;
+      }
+
+      // 8) FULL-PAGE INTEGRATIONS
+      if (sub === 'integrations') {
+        const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+        return `<div class="view-enter space-y-3 pb-4">
+          ${viewHeader('التكاملات', 'حالة ربط فريق الوكلاء مع المنظومة')}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="surface-card rounded-2xl p-3 space-y-1">
+              <div class="text-xs font-black">Cloudflare Worker + D1</div>
+              <div class="text-[10px] truncate" dir="ltr" style="color: var(--primary);">${escapeHtml(apiBase)}</div>
+              <div class="text-[10px] font-bold" style="color: #10b981;">متصل وجاهز للوكلاء والأتمتة</div>
+            </div>
+            <div class="surface-card rounded-2xl p-3 space-y-1">
+              <div class="text-xs font-black">الذكاء الاصطناعي (يامن)</div>
+              <div class="text-[10px]" style="color: var(--text-muted);">Groq (gpt-oss-120b) + Gemini 3.5 Flash-Lite احتياطي</div>
+              <div class="text-[10px] font-bold" style="color: var(--primary);">الوكلاء الموحّدون: ${team.length}</div>
+            </div>
+            <div class="surface-card rounded-2xl p-3 space-y-1">
+              <div class="text-xs font-black">التطبيقات المتصلة</div>
+              <div class="text-[10px]" style="color: var(--text-muted);">عدد التطبيقات المسجلة: ${state.apps.length}</div>
+              <button onclick="navigate('apps')" class="badge-theme text-[10px] font-bold px-2.5 py-1 rounded-lg mt-1">فتح التطبيقات</button>
+            </div>
+            <div class="surface-card rounded-2xl p-3 space-y-1">
+              <div class="text-xs font-black">مسارات الأتمتة وWebhooks</div>
+              <div class="text-[10px]" style="color: var(--text-muted);">المسارات المسجلة: ${(state.workflows || []).length}</div>
+              <button onclick="navigate('automation')" class="badge-theme text-[10px] font-bold px-2.5 py-1 rounded-lg mt-1">فتح الأتمتة</button>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      // 9) FULL-PAGE FOLLOW-UP SCHEDULE
+      if (sub === 'schedule') {
+        const pending = tasks.filter(t => t.status === 'pending');
+        const doing = tasks.filter(t => t.status === 'in_progress');
+        const done = tasks.filter(t => t.status === 'done');
+        return `<div class="view-enter space-y-3 pb-4">
+          ${viewHeader('جدول المتابعة', 'توزيع المهام حسب الحالة')}
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="surface-card rounded-2xl p-2.5"><div class="text-[9.5px]" style="color: var(--text-muted);">قيد الانتظار</div><div class="text-base font-black" style="color: var(--warn);">${pending.length}</div></div>
+            <div class="surface-card rounded-2xl p-2.5"><div class="text-[9.5px]" style="color: var(--text-muted);">جاري التنفيذ</div><div class="text-base font-black" style="color: var(--primary);">${doing.length}</div></div>
+            <div class="surface-card rounded-2xl p-2.5"><div class="text-[9.5px]" style="color: var(--text-muted);">مكتمل</div><div class="text-base font-black" style="color: #10b981;">${done.length}</div></div>
+          </div>
+          ${tasks.length === 0
+            ? emptyCard('لا توجد مهام في جدول المتابعة حالياً.', '+ إضافة مهمة', "openTeamSubView('add-task')")
+            : `<button onclick="openTeamSubView('tasks')" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">عرض وإدارة جميع المهام (${tasks.length})</button>`
+          }
+        </div>`;
+      }
+
+      return emptyCard('الصفحة غير موجودة.');
+    }
+
+    function submitAgentOfficeTask(e, agentId) {
+      e.preventDefault();
+      const ag = (state.agentTeam || []).find(a => a.id === agentId);
+      const title = (document.getElementById('office-task-title')?.value || '').trim();
+      const notes = (document.getElementById('office-task-notes')?.value || '').trim();
+      if (!ag || !title) return;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-GB');
+      const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+      state.teamTasks.unshift({ id: 'task-' + Date.now(), agentId, title, notes, status: 'in_progress', date: dateStr });
+
+      const reportText = `تم استلام المهمة: ${title}. ${notes ? 'التفاصيل المسجلة: ' + notes + '. ' : ''}جاري التنفيذ بواسطة ${ag.name} ضمن منظومة المستقبل.`;
+      state.teamReports.unshift({
+        id: 'rep-' + Date.now(),
+        agentId,
+        title: `تقرير استلام: ${title}`,
+        content: reportText,
+        date: `${dateStr} ${timeStr}`
+      });
+
+      addLog(ag.name, `استلام مهمة خاصة: ${title}`, ag.id, 'success');
+      saveState();
+      render();
+      setTimeout(() => speakTextDirect(reportText, setAgentSpeakingUi), 120);
+      toast(`${ag.name} استلم المهمة وبدأ قراءة التقرير`);
+    }
+
+    function saveTeamTask(e) {
+      e.preventDefault();
+      const agentId = document.getElementById('tm-agent').value;
+      const title = document.getElementById('tm-title').value.trim();
+      const notes = document.getElementById('tm-notes').value.trim();
+      const now = new Date();
+      state.teamTasks.unshift({
+        id: 'task-' + Date.now(),
+        agentId, title, notes, status: 'pending',
+        date: now.toLocaleDateString('en-GB')
+      });
+      addLog('المالك', `إسناد مهمة: ${title}`, agentId, 'info');
+      saveState();
+      selectedTeamSubView = 'tasks';
+      render();
+      toast('تمت إضافة المهمة');
+    }
+
+    function updateTeamTaskStatus(id, status) {
+      const t = (state.teamTasks || []).find(x => x.id === id);
+      if (t) { t.status = status; saveState(); render(); toast('تم تحديث حالة المهمة'); }
+    }
+    function deleteTeamTask(id) {
+      state.teamTasks = (state.teamTasks || []).filter(x => x.id !== id);
+      saveState(); render();
+    }
+
+    function saveTeamReport(e) {
+      e.preventDefault();
+      const agentId = document.getElementById('rp-agent').value;
+      const title = document.getElementById('rp-title').value.trim();
+      const content = document.getElementById('rp-content').value.trim();
+      const now = new Date();
+      state.teamReports.unshift({
+        id: 'rep-' + Date.now(),
+        agentId, title, content,
+        date: now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+      });
+      addLog('فريق الوكلاء', `تقرير جديد: ${title}`, agentId, 'success');
+      saveState();
+      selectedTeamSubView = 'reports';
+      render();
+      toast('تم حفظ التقرير');
+    }
+
+    function deleteTeamReport(id) {
+      state.teamReports = (state.teamReports || []).filter(x => x.id !== id);
+      saveState(); render();
+    }
+
+    // =====================================================================
+    // REPORTS & KPIs VIEW
+    // =====================================================================
+    function renderReports() {
+      const activeApps = state.apps.filter(a => a.status === 'active').length;
+      const totalUsers = state.apps.reduce((s, a) => s + (Number(a.users) || 0), 0);
+      const totalOps = state.apps.reduce((s, a) => s + (Number(a.opsToday) || 0), 0);
+      const tasks = Array.isArray(state.teamTasks) ? state.teamTasks : [];
+      const doneTasks = tasks.filter(t => t.status === 'done').length;
+      const reports = Array.isArray(state.teamReports) ? state.teamReports : [];
+      const wfs = Array.isArray(state.workflows) ? state.workflows : [];
+      const pctDone = tasks.length > 0 ? Math.round((doneTasks / tasks.length) * 100) : 0;
+
+      return `<div class="view-enter space-y-3 pb-4">
+        ${viewHeader('التقارير والمؤشرات', 'ملخص حي للمنظومة + معاينة صوتية وبصرية للتقارير', `
+          <button onclick="navigate('team', null, false, null, 'add-report')" class="btn-primary text-[10.5px] font-bold px-3 py-1.5 rounded-xl">+ تقرير</button>
+        `)}
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          ${kpiChip('التطبيقات النشطة', `${activeApps}/${state.apps.length}`)}
+          ${kpiChip('المستخدمون', totalUsers)}
+          ${kpiChip('المهام المنجزة', `${doneTasks}/${tasks.length}`)}
+          ${kpiChip('مسارات الأتمتة', wfs.length)}
+        </div>
+
+        <div class="surface-card rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold">
+            <span>نسبة إنجاز مهام الوكلاء</span>
+            <span style="color: var(--primary);">${pctDone}%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--bg-surface-2);">
+            <div class="memory-fill h-full rounded-full" style="width: ${pctDone}%;"></div>
+          </div>
+          <div class="text-[10px]" style="color: var(--text-muted);">العمليات اليوم: ${totalOps} • الإشعارات: ${state.news.length} • سجلات التدقيق: ${state.auditLogs.length}</div>
+        </div>
+
+        ${reports.length === 0
+          ? emptyCard('لا توجد تقارير محفوظة بعد — اضغط «+ تقرير» أو افتح معاينة أي رد من يامن.')
+          : `<div class="space-y-2">
+              ${reports.map(r => {
+                const ag = (state.agentTeam || []).find(a => a.id === r.agentId);
+                return `<div class="surface-card rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-black truncate">${escapeHtml(r.title)}</div>
+                    <div class="text-[10px] truncate" style="color: var(--text-muted);">${ag ? escapeHtml(ag.name) : 'فريق المستقبل'} • ${escapeHtml(r.date || '')}</div>
+                  </div>
+                  <button onclick="openLivePreviewFromReport('${r.id}')" class="btn-primary text-[10px] font-bold px-3 py-1.5 rounded-full shrink-0">▶ معاينة</button>
+                </div>`;
+              }).join('')}
+            </div>`
+        }
+      </div>`;
+    }
+
+    // =====================================================================
+    // LIVE PREVIEW (See & Hear Agent Reports and Yamen Replies via SpeechSynthesis)
+    // =====================================================================
+    let liveSpeechRate = 1.0;
+    let liveSpeechUtter = null;
+    let liveSpeechPlaying = false;
+    let liveSpeechPaused = false;
+    let livePreviewLines = [];
+
+    function stopLiveSpeech() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      liveSpeechPlaying = false;
+      liveSpeechPaused = false;
+      liveSpeechUtter = null;
+      const ind = document.getElementById('lp-speaking-indicator');
+      if (ind) ind.classList.add('hidden');
+      document.querySelectorAll('.lp-line').forEach(el => el.style.background = 'transparent');
+    }
+
+    function openLivePreviewFromReport(id) {
+      const r = (state.teamReports || []).find(x => x.id === id);
+      if (!r) return;
+      const ag = (state.agentTeam || []).find(a => a.id === r.agentId);
+      openLivePreview({ title: r.title, speaker: ag ? ag.name : 'فريق الوكلاء', content: r.content, time: r.date || '' });
+    }
+
+    function openLivePreviewFromYamen(msgId) {
+      const m = (state.agentChat || []).find(x => x.id === msgId);
+      if (!m) return;
+      openLivePreview({ title: 'رد يامن المركزي', speaker: 'يامن — الوكيل الموحّد', content: m.text, time: m.time || '' });
+    }
+
+    function openLivePreview({ title, speaker, content, time = '' }) {
+      stopLiveSpeech();
+      livePreviewLines = String(content || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (livePreviewLines.length === 0) livePreviewLines = ['لا يوجد نص للمعاينة.'];
+
+      showModal(`
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold" style="color: var(--primary);">${escapeHtml(speaker || 'الوكيل')}${time ? ' • ' + escapeHtml(time) : ''}</div>
+              <h2 class="text-sm font-black truncate">${escapeHtml(title || 'معاينة حية')}</h2>
+            </div>
+            <button onclick="stopLiveSpeech(); closeOverlayWithHistory('modal')" class="text-xs font-bold opacity-70 px-1.5">✕</button>
+          </div>
+
+          <div id="lp-speaking-indicator" class="hidden flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10.5px] font-bold" style="background: rgba(16,185,129,0.12); color: #10b981;">
+            <span class="w-2 h-2 rounded-full animate-pulse" style="background: #10b981;"></span>
+            <span>جاري القراءة الصوتية المباشرة...</span>
+          </div>
+
+          <div class="max-h-[45vh] overflow-y-auto space-y-1.5 p-2.5 rounded-2xl border" style="background: var(--bg-surface-2); border-color: var(--border-color);">
+            ${livePreviewLines.map((line, i) => `<p id="lp-line-${i}" class="lp-line text-xs leading-relaxed p-1.5 rounded-lg transition">${escapeHtml(line)}</p>`).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="playLiveSpeech(0)" class="btn-primary px-3 py-1.5 rounded-xl text-[11px] font-bold">▶ تشغيل</button>
+              <button type="button" onclick="togglePauseLiveSpeech()" class="badge-theme px-3 py-1.5 rounded-xl text-[11px] font-bold">⏸ مؤقت</button>
+              <button type="button" onclick="stopLiveSpeech()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-white" style="background: var(--danger);">■ إيقاف</button>
+            </div>
+            <select onchange="liveSpeechRate = parseFloat(this.value) || 1.0" class="input-field rounded-xl px-2 py-1 text-[10.5px] font-bold">
+              <option value="0.85" ${liveSpeechRate === 0.85 ? 'selected' : ''}>0.85×</option>
+              <option value="1" ${liveSpeechRate === 1 ? 'selected' : ''}>1.0×</option>
+              <option value="1.25" ${liveSpeechRate === 1.25 ? 'selected' : ''}>1.25×</option>
+              <option value="1.5" ${liveSpeechRate === 1.5 ? 'selected' : ''}>1.5×</option>
+            </select>
+          </div>
+          ${!('speechSynthesis' in window) ? `<div class="text-[10px] font-bold" style="color: var(--warn);">متصفحك لا يدعم القراءة الصوتية المباشرة.</div>` : ''}
+        </div>
+      `);
+    }
+
+    function playLiveSpeech(index = 0) {
+      if (!('speechSynthesis' in window)) {
+        toast('القراءة الصوتية غير مدعومة في هذا المتصفح', 'warn');
+        return;
+      }
+      if (index === 0) window.speechSynthesis.cancel();
+      if (index >= livePreviewLines.length) { stopLiveSpeech(); return; }
+
+      document.querySelectorAll('.lp-line').forEach(el => el.style.background = 'transparent');
+      const activeEl = document.getElementById(`lp-line-${index}`);
+      if (activeEl) {
+        activeEl.style.background = 'rgba(24,119,242,0.12)';
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      const ind = document.getElementById('lp-speaking-indicator');
+      if (ind) ind.classList.remove('hidden');
+
+      const u = new SpeechSynthesisUtterance(livePreviewLines[index]);
+      const voices = window.speechSynthesis.getVoices() || [];
+      const arVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ar'));
+      if (arVoice) u.voice = arVoice;
+      u.lang = arVoice ? arVoice.lang : 'ar-SA';
+      u.rate = liveSpeechRate;
+      u.onend = () => { if (liveSpeechPlaying) playLiveSpeech(index + 1); };
+      u.onerror = () => stopLiveSpeech();
+      liveSpeechUtter = u;
+      liveSpeechPlaying = true;
+      liveSpeechPaused = false;
+      window.speechSynthesis.speak(u);
+    }
+
+    function togglePauseLiveSpeech() {
+      if (!('speechSynthesis' in window) || !liveSpeechPlaying) return;
+      if (liveSpeechPaused) {
+        window.speechSynthesis.resume();
+        liveSpeechPaused = false;
+      } else {
+        window.speechSynthesis.pause();
+        liveSpeechPaused = true;
+      }
     }
 
     // =====================================================================
@@ -2011,7 +3259,7 @@
       document.getElementById('modal-content').innerHTML = html;
       const root = document.getElementById('modal-root'); root.classList.remove('hidden'); root.classList.add('flex');
     }
-    function hideModalDom() { modalOpen = false; const r = document.getElementById('modal-root'); r.classList.add('hidden'); r.classList.remove('flex'); }
+    function hideModalDom() { if (typeof stopLiveSpeech === 'function') stopLiveSpeech(); modalOpen = false; const r = document.getElementById('modal-root'); r.classList.add('hidden'); r.classList.remove('flex'); }
     function closeOverlayWithHistory(type) {
       if (type === 'modal') hideModalDom();
       if (type === 'notif') hideNotifDom();

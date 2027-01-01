@@ -78,6 +78,107 @@ async function ensureSignalsTable(env) {
   ).run();
 }
 
+async function ensureAutomationTables(env) {
+  await env.DB.batch([
+    env.DB.prepare(
+      'CREATE TABLE IF NOT EXISTS workflows (id TEXT PRIMARY KEY, name TEXT NOT NULL, trigger_type TEXT NOT NULL, trigger_key TEXT, steps_json TEXT NOT NULL, enabled INTEGER DEFAULT 1, created_at TEXT)'
+    ),
+    env.DB.prepare(
+      'CREATE TABLE IF NOT EXISTS workflow_runs (id TEXT PRIMARY KEY, workflow_id TEXT NOT NULL, status TEXT NOT NULL, summary TEXT, duration_ms INTEGER, created_at TEXT)'
+    )
+  ]);
+}
+
+function isAllowedWebhookUrl(rawUrl, env) {
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== 'https:') return false;
+    const list = (env.ALLOWED_WEBHOOK_HOSTS || '').trim();
+    if (!list) return true;
+    const allowed = list.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    return allowed.includes(u.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+async function runWorkflow(env, wf, payload = {}) {
+  const started = Date.now();
+  let steps = [];
+  try { steps = JSON.parse(wf.steps_json || '[]'); } catch { steps = []; }
+  const results = [];
+  let failed = 0;
+
+  for (const step of steps) {
+    try {
+      if (step.type === 'broadcast') {
+        const targetsStr = step.targets === 'all' || !step.targets ? 'all' : JSON.stringify(step.targets);
+        await env.DB.prepare(
+          'INSERT INTO broadcasts (id, title, body, targets, priority, author) VALUES (?, ?, ?, ?, ?, ?)'
+        ).bind(
+          'b-wf-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          String(step.title || wf.name),
+          String(step.body || payload.message || 'تم تنفيذ سير عمل تلقائي.'),
+          targetsStr,
+          step.priority || 'normal',
+          'مهندس الأتمتة'
+        ).run();
+        results.push({ type: 'broadcast', ok: true });
+      } else if (step.type === 'toggle_app' && step.appId) {
+        const nextStatus = step.status === 'paused' ? 'paused' : 'active';
+        await env.DB.prepare('UPDATE apps SET status = ? WHERE id = ?').bind(nextStatus, step.appId).run();
+        results.push({ type: 'toggle_app', appId: step.appId, status: nextStatus, ok: true });
+      } else if (step.type === 'force_reload') {
+        const target = step.appId || 'all';
+        await ensureSignalsTable(env);
+        await env.DB.prepare(
+          'INSERT INTO app_signals (app_id, reload_at) VALUES (?, ?) ON CONFLICT(app_id) DO UPDATE SET reload_at = excluded.reload_at'
+        ).bind(target, new Date().toISOString()).run();
+        results.push({ type: 'force_reload', appId: target, ok: true });
+      } else if (step.type === 'webhook' && step.url) {
+        if (!isAllowedWebhookUrl(step.url, env)) {
+          throw new Error('رابط Webhook غير مسموح (يجب HTTPS وأن يكون ضمن النطاقات المعتمدة)');
+        }
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        try {
+          const res = await fetch(step.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Future-Workflow': wf.id },
+            body: JSON.stringify({ workflow: wf.name, trigger: wf.trigger_type, payload, timestamp: new Date().toISOString() }),
+            signal: ctrl.signal
+          });
+          results.push({ type: 'webhook', status: res.status, ok: res.ok });
+          if (!res.ok) failed++;
+        } finally {
+          clearTimeout(timer);
+        }
+      } else {
+        results.push({ type: step.type || 'unknown', ok: false, error: 'نوع خطوة غير مدعوم' });
+        failed++;
+      }
+    } catch (err) {
+      failed++;
+      results.push({ type: step.type || 'unknown', ok: false, error: err.message });
+    }
+  }
+
+  const durationMs = Date.now() - started;
+  const status = failed === 0 ? 'success' : failed < results.length ? 'partial' : 'failed';
+  const runId = 'run-' + Date.now();
+
+  await env.DB.batch([
+    env.DB.prepare(
+      'INSERT INTO workflow_runs (id, workflow_id, status, summary, duration_ms, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).bind(runId, wf.id, status, JSON.stringify(results), durationMs, new Date().toISOString()),
+    env.DB.prepare(
+      'INSERT INTO audit_logs (id, actor, action, target, type) VALUES (?, ?, ?, ?, ?)'
+    ).bind('log-' + Date.now(), 'مهندس الأتمتة', `تشغيل ${wf.name} (${status})`, wf.id, failed ? 'warn' : 'info')
+  ]);
+
+  return { runId, workflowId: wf.id, status, durationMs, results };
+}
+
 function checkOwnerAuth(request, env, cors) {
   if (!env.OWNER_TOKEN) return null;
   const authHeader = request.headers.get('Authorization') || '';
@@ -98,12 +199,12 @@ export default {
     const cors = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Owner-Token'
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Owner-Token, X-Webhook-Secret'
     };
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
 
     try {
-      // === مسارات عامة للتطبيقات المتصلة ===
+      // === 1) مسارات عامة للتطبيقات المتصلة ===
       if (url.pathname === '/future-connect.js' && request.method === 'GET') {
         return new Response(CONNECTOR_JS, {
           headers: { ...cors, 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300' }
@@ -113,10 +214,13 @@ export default {
       if (url.pathname === '/api/app-sync' && request.method === 'GET') {
         await ensureSignalsTable(env);
         const appId = url.searchParams.get('app') || 'all';
-        const appRow = await env.DB.prepare('SELECT id, name, status, version FROM apps WHERE id = ?').bind(appId).first();
-        const sigRow = await env.DB.prepare('SELECT reload_at FROM app_signals WHERE app_id = ?').bind(appId).first();
-        const globalSig = await env.DB.prepare('SELECT reload_at FROM app_signals WHERE app_id = ?').bind('all').first();
-        const rows = (await env.DB.prepare('SELECT * FROM broadcasts ORDER BY created_at DESC LIMIT 20').all()).results || [];
+        const [appRow, sigRow, globalSig, bcastRes] = await Promise.all([
+          env.DB.prepare('SELECT id, name, status, version FROM apps WHERE id = ?').bind(appId).first(),
+          env.DB.prepare('SELECT reload_at FROM app_signals WHERE app_id = ?').bind(appId).first(),
+          env.DB.prepare('SELECT reload_at FROM app_signals WHERE app_id = ?').bind('all').first(),
+          env.DB.prepare('SELECT * FROM broadcasts ORDER BY created_at DESC LIMIT 20').all()
+        ]);
+        const rows = bcastRes.results || [];
         const broadcasts = rows.filter(r => {
           if (r.targets === 'all') return true;
           try { return JSON.parse(r.targets || '[]').includes(appId); } catch { return false; }
@@ -140,10 +244,12 @@ export default {
         const appId = url.searchParams.get('app');
         if (appId) {
           const now = new Date().toISOString();
-          await env.DB.prepare('UPDATE apps SET opsToday = COALESCE(opsToday, 0) + 1 WHERE id = ?').bind(appId).run();
-          await env.DB.prepare(
-            'INSERT INTO app_signals (app_id, last_seen) VALUES (?, ?) ON CONFLICT(app_id) DO UPDATE SET last_seen = excluded.last_seen'
-          ).bind(appId, now).run();
+          await env.DB.batch([
+            env.DB.prepare('UPDATE apps SET opsToday = COALESCE(opsToday, 0) + 1 WHERE id = ?').bind(appId),
+            env.DB.prepare(
+              'INSERT INTO app_signals (app_id, last_seen) VALUES (?, ?) ON CONFLICT(app_id) DO UPDATE SET last_seen = excluded.last_seen'
+            ).bind(appId, now)
+          ]);
         }
         return Response.json({ ok: true }, { headers: cors });
       }
@@ -158,23 +264,102 @@ export default {
         return Response.json({ items }, { headers: cors });
       }
 
-      // === حماية مسارات المالك بـ OWNER_TOKEN (تتفعّل تلقائياً فور إضافة Secret) ===
+      // === 2) مستقبل Webhooks الخارجية (محمي بـ WEBHOOK_SECRET أو OWNER_TOKEN) ===
+      if (url.pathname.startsWith('/api/hooks/') && request.method === 'POST') {
+        await ensureAutomationTables(env);
+        const hookKey = decodeURIComponent(url.pathname.replace('/api/hooks/', '').trim());
+        const expectedSecret = env.WEBHOOK_SECRET || env.OWNER_TOKEN || '';
+        if (expectedSecret) {
+          const provided =
+            request.headers.get('X-Webhook-Secret') ||
+            (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim() ||
+            url.searchParams.get('key') || '';
+          if (provided !== expectedSecret) {
+            return Response.json({ ok: false, error: 'مفتاح الـ Webhook غير صحيح.' }, { status: 401, headers: cors });
+          }
+        }
+        const payload = await request.json().catch(() => ({}));
+        const rows = (await env.DB.prepare(
+          "SELECT * FROM workflows WHERE enabled = 1 AND trigger_type = 'webhook' AND trigger_key = ?"
+        ).bind(hookKey).all()).results || [];
+
+        if (!rows.length) {
+          return Response.json({ ok: false, error: 'لا يوجد سير عمل مفعّل مرتبط بهذا الـ Webhook.' }, { status: 404, headers: cors });
+        }
+        const runs = await Promise.all(rows.map(wf => runWorkflow(env, wf, payload)));
+        return Response.json({ ok: true, triggered: runs.length, runs }, { headers: cors });
+      }
+
+      // === 3) حماية مسارات المالك بـ OWNER_TOKEN ===
       const authError = checkOwnerAuth(request, env, cors);
       if (authError) return authError;
 
+      // === 4) مسارات مهندس الأتمتة (Micro-workflows) ===
+      if (url.pathname === '/api/workflows' && request.method === 'GET') {
+        await ensureAutomationTables(env);
+        const [wfRes, runsRes] = await Promise.all([
+          env.DB.prepare('SELECT * FROM workflows ORDER BY created_at DESC').all(),
+          env.DB.prepare('SELECT * FROM workflow_runs ORDER BY created_at DESC LIMIT 20').all()
+        ]);
+        return Response.json({
+          ok: true,
+          workflows: (wfRes.results || []).map(w => ({ ...w, steps: JSON.parse(w.steps_json || '[]'), enabled: Boolean(w.enabled) })),
+          runs: runsRes.results || []
+        }, { headers: cors });
+      }
+
+      if (url.pathname === '/api/workflows' && request.method === 'POST') {
+        await ensureAutomationTables(env);
+        const b = await request.json();
+        if (!b.name || !Array.isArray(b.steps) || b.steps.length === 0) {
+          return Response.json({ ok: false, error: 'يجب تحديد الاسم وخطوة واحدة على الأقل.' }, { status: 400, headers: cors });
+        }
+        const id = b.id || 'wf-' + Date.now();
+        await env.DB.prepare(
+          'INSERT OR REPLACE INTO workflows (id, name, trigger_type, trigger_key, steps_json, enabled, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+        ).bind(id, String(b.name).trim(), b.trigger_type || 'manual', b.trigger_key || id, JSON.stringify(b.steps), b.enabled === false ? 0 : 1, new Date().toISOString()).run();
+        return Response.json({ ok: true, id }, { headers: cors });
+      }
+
+      if (url.pathname === '/api/workflows' && request.method === 'DELETE') {
+        await ensureAutomationTables(env);
+        const id = url.searchParams.get('id');
+        if (id) await env.DB.prepare('DELETE FROM workflows WHERE id = ?').bind(id).run();
+        return Response.json({ ok: true }, { headers: cors });
+      }
+
+      if (url.pathname === '/api/workflows/run' && request.method === 'POST') {
+        await ensureAutomationTables(env);
+        const b = await request.json().catch(() => ({}));
+        const wf = await env.DB.prepare('SELECT * FROM workflows WHERE id = ?').bind(b.id || b.workflowId || '').first();
+        if (!wf) return Response.json({ ok: false, error: 'سير العمل غير موجود.' }, { status: 404, headers: cors });
+        const run = await runWorkflow(env, wf, b.payload || {});
+        return Response.json({ ok: true, run }, { headers: cors });
+      }
+
+      // === 5) مسارات لوحة المالك الأساسية ===
       if (url.pathname === '/api/bootstrap' && request.method === 'GET') {
         await ensureSignalsTable(env);
-        const apps = (await env.DB.prepare('SELECT * FROM apps').all()).results || [];
-        const signals = (await env.DB.prepare('SELECT * FROM app_signals').all()).results || [];
+        await ensureAutomationTables(env);
+        const [appsRes, sigRes, bcastRes, agentsRes, logsRes, wfRes] = await Promise.all([
+          env.DB.prepare('SELECT * FROM apps').all(),
+          env.DB.prepare('SELECT * FROM app_signals').all(),
+          env.DB.prepare('SELECT * FROM broadcasts ORDER BY created_at DESC LIMIT 50').all(),
+          env.DB.prepare('SELECT * FROM agents').all(),
+          env.DB.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 50').all(),
+          env.DB.prepare('SELECT COUNT(*) AS cnt FROM workflows').first()
+        ]);
+        const apps = appsRes.results || [];
+        const signals = sigRes.results || [];
         const sigMap = Object.fromEntries(signals.map(s => [s.app_id, s]));
         const appsWithSignals = apps.map(a => ({
           ...a,
           lastSeen: sigMap[a.id]?.last_seen || null,
           reloadAt: sigMap[a.id]?.reload_at || null
         }));
-        const broadcasts = (await env.DB.prepare('SELECT * FROM broadcasts ORDER BY created_at DESC LIMIT 50').all()).results || [];
-        const agents = (await env.DB.prepare('SELECT * FROM agents').all()).results || [];
-        const logs = (await env.DB.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 50').all()).results || [];
+        const broadcasts = bcastRes.results || [];
+        const agents = agentsRes.results || [];
+        const logs = logsRes.results || [];
         const news = broadcasts.map(b => ({
           ...b,
           targets: b.targets === 'all' ? 'all' : JSON.parse(b.targets || '[]'),
@@ -185,9 +370,10 @@ export default {
           news,
           agents,
           auditLogs: logs,
+          workflowsCount: wfRes?.cnt || 0,
           authEnabled: Boolean(env.OWNER_TOKEN),
-          tablesCount: 5,
-          rowsCount: apps.length + broadcasts.length + agents.length + logs.length + signals.length,
+          tablesCount: 7,
+          rowsCount: apps.length + broadcasts.length + agents.length + logs.length + signals.length + (wfRes?.cnt || 0),
           usedMb: 12
         }, { headers: cors });
       }
@@ -254,16 +440,17 @@ export default {
         return Response.json({ ok: true, appId: target, reloadAt: now }, { headers: cors });
       }
 
+      // === 6) يامن (Groq السريع أولاً + Gemini احتياطي تلقائي) ===
       if (url.pathname === '/api/agent-run' && request.method === 'POST') {
         await ensureSignalsTable(env);
         const body = await request.json();
         const task = (body.task || '').trim();
         if (!task) return Response.json({ ok: false, error: 'المهمة فارغة' }, { status: 400, headers: cors });
-        if (!env.GEMINI_API_KEY) {
-          return Response.json({ ok: false, error: 'المفتاح السري GEMINI_API_KEY غير مضاف في إعدادات الـ Worker.' }, { status: 400, headers: cors });
+        if (!env.GROQ_API_KEY && !env.GEMINI_API_KEY) {
+          return Response.json({ ok: false, error: 'أضف GROQ_API_KEY أو GEMINI_API_KEY في إعدادات الـ Worker.' }, { status: 400, headers: cors });
         }
 
-                const [appsRes, sigRes, bcastRes, logsRes] = await Promise.all([
+        const [appsRes, sigRes, bcastRes, logsRes] = await Promise.all([
           env.DB.prepare('SELECT id, name, status, version, opsToday FROM apps').all(),
           env.DB.prepare('SELECT app_id, last_seen FROM app_signals').all(),
           env.DB.prepare('SELECT id, title, priority, targets FROM broadcasts ORDER BY created_at DESC LIMIT 5').all(),
@@ -299,35 +486,72 @@ export default {
           '{"reply":"إجابتك المباشرة","suggestedAction":null}',
           'أنواع suggestedAction المسموحة:',
           '- {"type":"toggle_app","appId":"...","appName":"...","status":"paused|active"}',
-          '- {"type":"broadcast","title":"...","body":"...","targets":"all أو [\"appId\"]","priority":"normal|important|urgent"}',
+          '- {"type":"broadcast","title":"...","body":"...","targets":"all أو [\\"appId\\"]","priority":"normal|important|urgent"}',
           '- {"type":"delete_broadcast","id":"...","title":"..."}',
           '- {"type":"force_reload","appId":"appId أو all","appName":"..."}'
         ].join('\n');
 
-        const aiRes = await fetch(
-          'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + env.GEMINI_API_KEY,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: systemPrompt + (historyText ? '\n\n' + historyText : '') + '\n\nالمالك: ' + task }] }],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.35,
-                maxOutputTokens: 320
-              }
-            })
-          }
-        );
+        let rawText = '';
+        let usedModel = '';
 
-        const aiJson = await aiRes.json();
-        if (!aiRes.ok) {
-          return Response.json({ ok: false, error: 'خطأ من Gemini: ' + (aiJson?.error?.message || aiRes.status) }, { status: 500, headers: cors });
+        if (env.GROQ_API_KEY) {
+          try {
+            const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + env.GROQ_API_KEY
+              },
+              body: JSON.stringify({
+                model: 'openai/gpt-oss-120b',
+                messages: [
+                  { role: 'system', content: systemPrompt },
+                  { role: 'user', content: (historyText ? historyText + '\n\n' : '') + 'المالك: ' + task }
+                ],
+                temperature: 0.35,
+                max_tokens: 320,
+                response_format: { type: 'json_object' }
+              })
+            });
+            if (gRes.ok) {
+              const gJson = await gRes.json();
+              rawText = gJson?.choices?.[0]?.message?.content || '';
+              if (rawText) usedModel = 'groq:gpt-oss-120b';
+            }
+          } catch {}
         }
 
-        const rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!rawText && env.GEMINI_API_KEY) {
+          const aiRes = await fetch(
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + env.GEMINI_API_KEY,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: systemPrompt + (historyText ? '\n\n' + historyText : '') + '\n\nالمالك: ' + task }] }],
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  temperature: 0.35,
+                  maxOutputTokens: 320
+                }
+              })
+            }
+          );
+          const aiJson = await aiRes.json();
+          if (!aiRes.ok) {
+            return Response.json({ ok: false, error: 'خطأ من Gemini: ' + (aiJson?.error?.message || aiRes.status) }, { status: 500, headers: cors });
+          }
+          rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          usedModel = 'gemini-3.5-flash-lite';
+        }
+
+        if (!rawText) {
+          return Response.json({ ok: false, error: 'لا يوجد رد من Groq أو Gemini.' }, { status: 500, headers: cors });
+        }
+
         let result = {};
-        try { result = JSON.parse(rawText); } catch { result = { reply: rawText || 'لم يصل رد من Gemini.', suggestedAction: null }; }
+        try { result = JSON.parse(rawText); } catch { result = { reply: rawText, suggestedAction: null }; }
+        result.model = usedModel;
 
         await env.DB.prepare('INSERT INTO audit_logs (id, actor, action, target, type) VALUES (?, ?, ?, ?, ?)')
           .bind('log-' + Date.now(), 'يامن', task.slice(0, 120), 'الوكيل الموحد', 'info').run();
@@ -335,7 +559,12 @@ export default {
         return Response.json({ ok: true, result }, { headers: cors });
       }
 
-      return Response.json({ ok: true, service: 'Future Owner Console API', authEnabled: Boolean(env.OWNER_TOKEN) }, { headers: cors });
+      return Response.json({
+        ok: true,
+        service: 'Future Owner Console API',
+        authEnabled: Boolean(env.OWNER_TOKEN),
+        automationReady: true
+      }, { headers: cors });
     } catch (err) {
       return Response.json({ ok: false, error: err.message }, { status: 500, headers: cors });
     }
