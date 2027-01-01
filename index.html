@@ -880,13 +880,6 @@
           </div>
         </div>
 
-        ${appNews.length ? `
-          <div class="rounded-xl px-3 py-1.5 text-white text-[11px] flex items-center gap-2 shadow-sm"
-            style="background: ${appNews[0].priority === 'urgent' ? 'var(--danger)' : appNews[0].priority === 'important' ? 'var(--warn)' : 'var(--primary)'};">
-            <span class="truncate"><strong>🔔</strong> ${escapeHtml(appNews[0].title)} — ${escapeHtml(appNews[0].body)}</span>
-          </div>
-        ` : ''}
-
         <!-- Balanced 4 x 4 Control Grid (16 cards, 4 per row) -->
         <div class="grid grid-cols-4 gap-2">
           ${cards.map(c => `
@@ -900,7 +893,6 @@
           `).join('')}
         </div>
 
-        <button onclick="navigate('apps')" class="surface-card w-full py-2.5 rounded-xl text-xs font-extrabold">← الرجوع إلى التطبيقات</button>
       </div>`;
     }
 
@@ -1104,22 +1096,47 @@
         </div>`;
       }
 
-      // settings
-      return `<div class="view-enter space-y-2.5 pb-4">
+      // settings (collapsible accordions, all closed by default)
+      return `<div class="view-enter space-y-2 pb-4">
         ${viewHeader('⚙️ إعدادات التطبيق', app.name, backBtn)}
-        <form onsubmit="saveAppSettings(event,'${app.id}')" class="surface-card rounded-2xl p-3.5 space-y-2 text-xs">
-          <label class="block font-bold">اسم التطبيق</label>
-          <input id="ea-name" required value="${escapeHtml(app.name)}" class="input-field w-full rounded-xl px-3 py-2" />
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="block font-bold mb-1">الإصدار</label><input id="ea-ver" value="${escapeHtml(app.version || 'v1.0')}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" /></div>
-            <div><label class="block font-bold mb-1">التصنيف</label><input id="ea-cat" value="${escapeHtml(app.category || 'عام')}" class="input-field w-full rounded-xl px-3 py-2" /></div>
-          </div>
-          <label class="block font-bold">رابط التطبيق</label>
-          <input id="ea-url" value="${escapeHtml(app.url || '')}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="https://..." />
-          <label class="block font-bold">رابط Admin API (لجلب الشركات والمستخدمين لاحقاً)</label>
-          <input id="ea-admin-url" value="${escapeHtml(app.adminApiUrl || '')}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="https://.../api/owner-admin" />
-          <button type="submit" class="btn-primary w-full py-2.5 rounded-xl font-bold">حفظ التغييرات</button>
-        </form>
+
+        ${accordion('🪪', 'بيانات التطبيق', `
+          <form onsubmit="saveAppIdentity(event,'${app.id}')" class="space-y-2.5 text-xs">
+            <div class="flex items-center gap-3 p-2.5 rounded-xl" style="background: var(--bg-surface-2);">
+              <div id="edit-app-icon-preview" class="w-14 h-14 rounded-xl overflow-hidden shrink-0 flex items-center justify-center shadow" style="background: var(--primary);">
+                ${renderAppIconHtml(app, 'w-14 h-14')}
+              </div>
+              <div class="flex-1 space-y-1.5 min-w-0">
+                <label class="block font-bold">تغيير أيقونة التطبيق من جهازك</label>
+                <input type="file" accept="image/*" onchange="handleEditIconUpload(event)" class="text-[10.5px] w-full" />
+              </div>
+            </div>
+            <input id="ea-icon-url" value="${escapeHtml((app.iconUrl && !app.iconUrl.startsWith('data:')) ? app.iconUrl : '')}" oninput="previewEditIconUrl(this.value)" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="أو الصق رابط أيقونة جديدة (https://...)" />
+            <label class="block font-bold">اسم التطبيق</label>
+            <input id="ea-name" required value="${escapeHtml(app.name)}" class="input-field w-full rounded-xl px-3 py-2" placeholder="اسم التطبيق" />
+            <button type="submit" class="btn-primary w-full py-2.5 rounded-xl font-bold">حفظ بيانات التطبيق</button>
+          </form>
+        `)}
+
+        ${accordion('🔗', 'الرابط والإصدار والتصنيف', `
+          <form onsubmit="saveAppMeta(event,'${app.id}')" class="space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="block font-bold mb-1">الإصدار</label><input id="ea-ver" value="${escapeHtml(app.version || 'v1.0')}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" /></div>
+              <div><label class="block font-bold mb-1">التصنيف</label><input id="ea-cat" value="${escapeHtml(app.category || 'عام')}" class="input-field w-full rounded-xl px-3 py-2" /></div>
+            </div>
+            <label class="block font-bold">رابط التطبيق</label>
+            <input id="ea-url" value="${escapeHtml(app.url || '')}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="https://..." />
+            <button type="submit" class="btn-primary w-full py-2.5 rounded-xl font-bold">حفظ الرابط والإصدار</button>
+          </form>
+        `)}
+
+        ${accordion('🏢', 'ربط الشركات والمستخدمين (Admin API)', `
+          <form onsubmit="saveAppAdminUrl(event,'${app.id}')" class="space-y-2 text-xs">
+            <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);">أضف رابط Admin API الخاص بهذا التطبيق لجلب قائمة الشركات والمستخدمين وتنفيذ أوامر التعليق والأرشفة والمشاهدة ومنع الدخول.</p>
+            <input id="ea-admin-url" value="${escapeHtml(app.adminApiUrl || '')}" class="input-field w-full rounded-xl px-3 py-2" dir="ltr" placeholder="https://.../api/owner-admin" />
+            <button type="submit" class="btn-primary w-full py-2.5 rounded-xl font-bold">حفظ رابط الربط</button>
+          </form>
+        `)}
       </div>`;
     }
 
@@ -1153,6 +1170,78 @@
       a.click();
       URL.revokeObjectURL(a.href);
       toast(`تم تنزيل نسخة احتياطية لـ ${app.name}`);
+    }
+
+    let pendingEditIconData = '';
+
+    function handleEditIconUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 128;
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const scale = Math.max(size / img.width, size / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          try {
+            pendingEditIconData = canvas.toDataURL('image/webp', 0.78);
+            if (!pendingEditIconData.startsWith('data:image/webp')) pendingEditIconData = canvas.toDataURL('image/jpeg', 0.78);
+          } catch { pendingEditIconData = canvas.toDataURL('image/jpeg', 0.75); }
+          const box = document.getElementById('edit-app-icon-preview');
+          if (box) box.innerHTML = `<img src="${pendingEditIconData}" class="w-full h-full object-cover rounded-xl" />`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewEditIconUrl(url) {
+      if (!url || !url.startsWith('http')) return;
+      pendingEditIconData = '';
+      const box = document.getElementById('edit-app-icon-preview');
+      if (box) box.innerHTML = `<img src="${escapeHtml(url)}" class="w-full h-full object-cover rounded-xl" />`;
+    }
+
+    async function saveAppIdentity(e, appId) {
+      e.preventDefault();
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      const nameVal = document.getElementById('ea-name').value.trim();
+      const urlVal = document.getElementById('ea-icon-url').value.trim();
+      if (nameVal) app.name = nameVal;
+      if (pendingEditIconData) app.iconUrl = pendingEditIconData;
+      else if (urlVal) app.iconUrl = urlVal;
+      pendingEditIconData = '';
+      await syncWrite('/api/apps', 'POST', app);
+      addLog('المالك', 'تحديث اسم/أيقونة التطبيق', app.name, 'info');
+      saveState(); toast('تم حفظ بيانات التطبيق!'); render();
+    }
+
+    async function saveAppMeta(e, appId) {
+      e.preventDefault();
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      app.version = document.getElementById('ea-ver').value.trim() || 'v1.0';
+      app.category = document.getElementById('ea-cat').value.trim() || 'عام';
+      app.url = document.getElementById('ea-url').value.trim();
+      await syncWrite('/api/apps', 'POST', app);
+      addLog('المالك', 'تحديث رابط وإصدار التطبيق', app.name, 'info');
+      saveState(); toast('تم حفظ الرابط والإصدار!'); render();
+    }
+
+    async function saveAppAdminUrl(e, appId) {
+      e.preventDefault();
+      const app = state.apps.find(a => a.id === appId);
+      if (!app) return;
+      app.adminApiUrl = document.getElementById('ea-admin-url').value.trim();
+      await syncWrite('/api/apps', 'POST', app);
+      addLog('المالك', 'تحديث رابط Admin API', app.name, 'info');
+      saveState(); toast('تم حفظ رابط الربط!'); render();
     }
 
     async function saveAppSettings(e, appId) {
