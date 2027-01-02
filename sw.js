@@ -1,5 +1,5 @@
-const CACHE_NAME = 'future-owner-console-v6';
-const ASSETS = ['./', './index.html', './office3d.js', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'future-owner-console-v7';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));
@@ -15,7 +15,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('/api/')) return; // NEVER cache API responses!
+  if (event.request.url.includes('/api/')) return;
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request).then((r) => r || caches.match('./index.html')))
   );
