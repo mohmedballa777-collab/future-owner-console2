@@ -1,9 +1,10 @@
 (function(){
+if(typeof window.THREE==='undefined'){console.warn('[Office3D] THREE not loaded — using fallback office view');return;}
 const T=THREE,box0=document.createElement('div');
 box0.style.cssText='direction:rtl;border-radius:18px;overflow:hidden;background:#0f1b33;color:#fff';
 box0.innerHTML='<div data-o="v" style="height:46vh;overflow:hidden"></div><div data-o="say" style="padding:8px 12px;min-height:44px;font-size:13px;background:#172554">اضغط على أي وكيل لفتح ملفه.</div><div style="display:flex;gap:6px;padding:6px">'+[['meet','اجتماع تجريبي'],['off','المكاتب'],['room','الغرفة'],['snd','🔊']].map(([k,t])=>'<button type="button" data-o="'+k+'" style="flex:1;border-radius:10px;padding:9px 2px;font-weight:700;font-size:12px;background:#2563eb;color:#fff">'+t+'</button>').join('')+'</div>';
 const $=(i)=>box0.querySelector('[data-o="'+i+'"]'),V=$('v');
-const R=new T.WebGLRenderer({antialias:true});V.appendChild(R.domElement);
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));V.appendChild(R.domElement);
 const S=new T.Scene();S.background=new T.Color(0x0f1b33);const C=new T.PerspectiveCamera(45,1,.1,200);
 S.add(new T.HemisphereLight(0xffffff,0x445577,1.15));
 const mat=(c)=>new T.MeshLambertMaterial({color:c});
@@ -78,9 +79,9 @@ window.Office={mount(el){el.replaceChildren(box0)},meeting:gather};
 const ray=new T.Raycaster();
 R.domElement.onclick=(e)=>{const b=R.domElement.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},C);
  const h=ray.intersectObjects(people.map(p=>p.g),true)[0];if(h){const p=people[h.object.userData.i];p.wave=performance.now()+2500;openTeamSubView('agent:'+ids[h.object.userData.i])}};
-const pos=new T.Vector3(0,9,14),look=new T.Vector3(0,.5,1.5),cur=look.clone();let last=0;
+const pos=new T.Vector3(0,9,14),look=new T.Vector3(0,.5,1.5),cur=look.clone();let last=0,lastW=0,lastH=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;
- const w=V.clientWidth,h=V.clientHeight;if(!box0.isConnected||!w)return;if(R.domElement.width!==w||R.domElement.height!==h){R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
+ const w=V.clientWidth,h=V.clientHeight;if(!box0.isConnected||!w)return;if(lastW!==w||lastH!==h){lastW=w;lastH=h;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
  const far=Math.max(1,1.15/C.aspect),cx=view==='off'?0:13;
  let tx=cx,ty=.8,tz=view==='off'?1.5:.3,d=view==='off'?1:.75;
  if(view==='room'&&speaking>=0&&people[speaking].inRoom){const q=people[speaking].g.position;tx=(q.x+13)/2;tz=(q.z+.3)/2;d=.55}
@@ -105,8 +106,15 @@ window.renderGroupOffice3DSvg=()=>'<div id="office3d"></div>';
 const baseRender=window.render;
 window.render=function(){baseRender.apply(this,arguments);const el=document.getElementById('office3d');if(el)Office.mount(el)};
 const baseSend=window.sendToYamen;
-window.sendToYamen=async function(e){const text=(document.getElementById('yamen-input')||{}).value||'';await baseSend.apply(this,arguments);
- if(!text.includes('اجتماع'))return;const m=(state.agentChat||[]).slice(-1)[0];if(!m||m.role==='owner')return;
- teamActiveTab='agents';navigate('team');Office.meeting(String(m.text).slice(0,600))};
+if(typeof baseSend==='function'){
+window.sendToYamen=async function(e,overrideText){
+ const text=String(overrideText!=null?overrideText:((document.getElementById('yamen-input')||{}).value||''));
+ await baseSend.apply(this,arguments);
+ if(!text.includes('اجتماع'))return;
+ const m=(state.agentChat||[]).slice(-1)[0];if(!m||m.role==='owner')return;
+ if(typeof openTeamSubView==='function'){openTeamSubView('office3d');}else{teamActiveTab='agents';selectedTeamSubView='office3d';navigate('team');}
+ const el=document.getElementById('office3d');if(el)Office.mount(el);
+ Office.meeting(String(m.text).slice(0,600));
+};}
 window.render();
 })();
