@@ -258,17 +258,17 @@ async function runYamenAI(env, opts = {}) {
     '2. قدّم تقريراً مختصراً ومرتباً (3 إلى 5 نقاط قصيرة أو سطور واضحة) مناسب للقراءة الصوتية المباشرة.',
     '3. أجب JSON فقط: {"reply":"تقريرك العملي","suggestedAction":null}',
     'التطبيقات: ' + JSON.stringify(appsReport)
-  ].join('\n') : isTeamMeeting && opts.fromTelegram ? [
-    'أنت يامن وتقود اجتماعاً سريعاً لفريق وكلاء منظومة المستقبل داخل قروب تيليجرام (المالك: محمد مصطفى بله).',
-    'اعرض ردود الوكلاء المختصين باختصار في سطور منظمة هكذا:',
-    '[مهندس البيانات]: ...',
-    '[مراقب الجودة]: ...',
-    '[مهندس الأتمتة]: ...',
-    '[يامن – الخلاصة]: ...',
+  ].join('\n') : isTeamMeeting ? [
+    'أنت يامن وتقود اجتماعاً مباشراً لفريق وكلاء منظومة المستقبل (المالك: محمد مصطفى بله).',
+    'مهم جداً: لا تسند مهمة لمانيوس ولا ترجع أي suggestedAction (اجعله null دائماً).',
+    'أنشئ حوار اجتماع حي ومرتب مبني على بيانات التطبيقات والسجل الحقيقية بحيث يتكلم كل وكيل مختص بسطر واضح وقصير ومناسب للنطق الصوتي.',
+    'ابدأ بـ agent-7 (يامن) لافتتاح الاجتماع، ثم 4 إلى 6 وكلاء مختصين (agent-1..agent-6 و agent-8)، واختم بـ agent-7 (يامن) بالخلاصة والقرار.',
     'فريق الوكلاء: ' + teamCatalog,
     'التطبيقات: ' + JSON.stringify(appsReport),
+    'الإشعارات: ' + JSON.stringify(broadcasts),
     'آخر السجل: ' + JSON.stringify(logs),
-    'أجب JSON فقط: {"reply":"محضر الاجتماع المختصر","suggestedAction":null}'
+    'أجب JSON فقط بهذه البنية بالضبط:',
+    '{"reply":"محضر الاجتماع المختصر في أسطر","suggestedAction":null,"meetingLines":[{"agentId":"agent-7","name":"يامن","text":"..."},{"agentId":"agent-1","name":"مهندس التطبيقات","text":"..."}]}'
   ].join('\n') : [
     'أنت يامن، مدير العمليات الذكي وقائد فريق الوكلاء لمنظومة المستقبل (المالك: محمد مصطفى بله).',
     'قواعد الرد الصارمة:',
@@ -308,7 +308,7 @@ async function runYamenAI(env, opts = {}) {
             { role: 'user', content: (historyText ? historyText + '\n\n' : '') + 'المالك: ' + task }
           ],
           temperature: 0.35,
-          max_tokens: opts.fromTelegram && isTeamMeeting ? 550 : 320,
+          max_tokens: isTeamMeeting ? 900 : 320,
           response_format: { type: 'json_object' }
         })
       });
@@ -331,7 +331,7 @@ async function runYamenAI(env, opts = {}) {
           generationConfig: {
             responseMimeType: 'application/json',
             temperature: 0.35,
-            maxOutputTokens: opts.fromTelegram && isTeamMeeting ? 550 : 320
+            maxOutputTokens: isTeamMeeting ? 900 : 320
           }
         })
       }
@@ -349,6 +349,23 @@ async function runYamenAI(env, opts = {}) {
   let result = {};
   try { result = JSON.parse(rawText); } catch { result = { reply: rawText, suggestedAction: null }; }
   result.model = usedModel;
+  if (isTeamMeeting) {
+    result.suggestedAction = null;
+    if (!Array.isArray(result.meetingLines) || !result.meetingLines.length) {
+      result.meetingLines = [{ agentId: 'agent-7', name: 'يامن', text: String(result.reply || 'بدأ الاجتماع.') }];
+    } else {
+      result.meetingLines = result.meetingLines
+        .filter(x => x && x.text)
+        .map(x => ({
+          agentId: String(x.agentId || 'agent-7'),
+          name: String(x.name || 'وكيل'),
+          text: String(x.text).trim()
+        }));
+    }
+    if (!result.reply) {
+      result.reply = result.meetingLines.map(l => `[${l.name}]: ${l.text}`).join('\n');
+    }
+  }
 
   await env.DB.prepare('INSERT INTO audit_logs (id, actor, action, target, type) VALUES (?, ?, ?, ?, ?)')
     .bind('log-' + Date.now(), isSpecializedAgent ? agentName : 'يامن', task.slice(0, 120), opts.fromTelegram ? 'تيليجرام' : (isSpecializedAgent ? agentId : 'الوكيل الموحد'), 'info').run();

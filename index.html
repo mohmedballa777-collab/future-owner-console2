@@ -1866,6 +1866,7 @@
           role: 'yamen',
           text: r.reply || r.yamenPlan || 'تمت مراجعة طلبك.',
           suggestedAction: r.suggestedAction || null,
+          meetingLines: Array.isArray(r.meetingLines) ? r.meetingLines : null,
           actionStatus: 'pending',
           time
         });
@@ -2501,7 +2502,7 @@
               </button>
               <div class="min-w-0">
                 <h1 class="text-xs sm:text-sm font-black truncate">غرفة الوكلاء — المكتب 3D</h1>
-                <p class="text-[9.5px] truncate" style="color: var(--text-muted);">اضغط أي شخصية أو اسم لدخول مكتب الوكيل الخاص • v7</p>
+                <p class="text-[9.5px] truncate" style="color: var(--text-muted);">اضغط أي شخصية أو اسم لدخول مكتب الوكيل الخاص • v8</p>
               </div>
             </div>
             <span class="text-[9.5px] font-bold px-2.5 py-1 rounded-full shrink-0" style="background: rgba(16,185,129,0.14); color: #10b981;">● ${team.length} متصل</span>
@@ -3424,7 +3425,7 @@
 if(typeof window.THREE==='undefined'){console.warn('[Office3D] THREE not loaded — using fallback office view');return;}
 const T=THREE,box0=document.createElement('div');
 box0.style.cssText='direction:rtl;border-radius:18px;overflow:hidden;background:#0f1b33;color:#fff';
-box0.innerHTML='<div data-o="v" style="height:46vh;overflow:hidden"></div><div data-o="say" style="padding:8px 12px;min-height:44px;font-size:13px;background:#172554">اضغط على أي وكيل لفتح ملفه.</div><div style="display:flex;gap:6px;padding:6px">'+[['meet','اجتماع تجريبي'],['off','المكاتب'],['room','الغرفة'],['snd','🔊']].map(([k,t])=>'<button type="button" data-o="'+k+'" style="flex:1;border-radius:10px;padding:9px 2px;font-weight:700;font-size:12px;background:#2563eb;color:#fff">'+t+'</button>').join('')+'</div>';
+box0.innerHTML='<div data-o="v" style="height:46vh;overflow:hidden"></div><div data-o="say" style="padding:9px 12px;min-height:52px;font-size:13px;line-height:1.5;background:#172554">اضغط على أي وكيل لفتح ملفه، أو اكتب ليامن «اجتماع مباشر».</div><div style="display:flex;flex-wrap:wrap;gap:5px;padding:6px">'+[['meet','اجتماع تجريبي'],['pause','⏸ إيقاف'],['next','⏭ التالي'],['off','المكاتب'],['room','الغرفة'],['snd','🔊']].map(([k,t])=>'<button type="button" data-o="'+k+'" style="flex:1;min-width:16%;border-radius:10px;padding:8px 3px;font-weight:700;font-size:11px;background:'+(k==='pause'?'#0f766e':k==='next'?'#7c3aed':'#2563eb')+';color:#fff">'+t+'</button>').join('')+'</div>';
 const $=(i)=>box0.querySelector('[data-o="'+i+'"]'),V=$('v');
 const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));V.appendChild(R.domElement);
 const S=new T.Scene();S.background=new T.Color(0x0f1b33);const C=new T.PerspectiveCamera(45,1,.1,200);
@@ -3478,25 +3479,74 @@ const people=team.map(([name,role,color],i)=>{
  g.traverse(o=>{o.userData.i=i});
  return {g,up,head,mouth,arms,legs,name,role,desk:[dx,dz],seat:seats[i],path:[],sit:true,inRoom:false,wave:0};
 });
-let view='off',speaking=-1,sound=true,run=0;
+let view='off',speaking=-1,sound=true,run=0,paused=false,activeEnd=null,activeQueue=[],activeIndex=0,activeRunId=0,activeTitle='اجتماع مباشر';
 function go(p,meeting){if(p.inRoom===meeting)return;p.inRoom=meeting;p.sit=false;const[dx,dz]=p.desk,[sx,sz]=p.seat;
  const way=[[dx+1.35,dz-.1],[dx+1.35,5.5],[8.8,5.5],[sx<13?9.3:17,sz>.5?4:-2.4],[sx,sz]];
  if(sz>.5)way[3]=[sx,4];
  p.path=meeting?way:[...way.slice(0,4).reverse(),[dx,dz]]}
-function tell(i,text,done){speaking=i;const p=people[i];$('say').textContent=p.name+': '+text;
- let ended=false;const end=()=>{if(ended)return;ended=true;clearTimeout(t);speaking=-1;done&&done()};
- const t=setTimeout(end,Math.max(3000,text.length*110));
- if(sound&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.pitch=.8+(i%5)*.15;u.onend=end;speechSynthesis.speak(u)}}
+function tell(i,text,done){
+ speaking=i;const p=people[i]||people[0];
+ $('say').textContent='['+(activeIndex)+'/'+activeQueue.length+'] '+p.name+': '+text;
+ let ended=false;
+ const end=()=>{if(ended)return;ended=true;clearTimeout(t);if(activeEnd===end)activeEnd=null;speaking=-1;done&&done()};
+ activeEnd=end;
+ const t=setTimeout(end,Math.max(3200,text.length*115));
+ if(sound&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=1.0;u.pitch=.78+(i%5)*.14;u.onend=end;u.onerror=end;speechSynthesis.speak(u)}catch{}}
+}
+function saveMeetingReport(title,lines){
+ try{
+  if(!lines||!lines.length||typeof state==='undefined'||!Array.isArray(state.teamReports))return;
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('en-GB')+' '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const content=lines.map(([idx,txt])=>((people[idx]||people[0]).name)+': '+txt).join('\n');
+  state.teamReports.unshift({id:'rep-meet-'+Date.now(),agentId:'agent-7',title:'محضر '+title,content,date:dateStr});
+  if(typeof saveState==='function')saveState();
+ }catch{}
+}
+function playQueueStep(id){
+ if(run!==id||activeRunId!==id)return;
+ if(paused){setTimeout(()=>playQueueStep(id),250);return;}
+ if(activeIndex>=activeQueue.length){
+  speaking=-1;activeEnd=null;
+  $('say').textContent='✓ انتهى الاجتماع وتم حفظ المحضر في التقارير.';
+  saveMeetingReport(activeTitle,activeQueue);
+  return;
+ }
+ const [i,t]=activeQueue[activeIndex++];
+ tell(i,t,()=>setTimeout(()=>playQueueStep(id),380));
+}
 const script=[[0,'صباح الخير. اجتماعنا اليوم عن تأمين المنظومة.'],[1,'أنا جاهز لمراجعة شاشات التطبيقات.'],[2,'سأفحص قاعدة البيانات والنسخ الاحتياطي.'],[3,'أولويتنا حماية رمز المالك قبل أي ميزة.'],[4,'أقترح تنبيهاً عند توقف أي تطبيق.'],[5,'سأوثق القرارات في محضر.'],[6,'وأنا أتابع المؤشرات أسبوعياً.'],[7,'أنفذ بعد موافقتك.'],[0,'ممتاز. نبدأ بالتأمين. انتهى الاجتماع.']];
-$('meet').onclick=()=>{const id=++run;view='room';people.forEach((p,i)=>setTimeout(()=>run===id&&go(p,true),i*250));
- $('say').textContent='الوكلاء في طريقهم لغرفة الاجتماعات...';
- let n=0;const next=()=>{if(run!==id)return;if(n>=script.length)return;const[i,t]=script[n++];tell(i,t,()=>setTimeout(next,300))};
- const wait=()=>{if(run!==id)return;people.every(p=>p.inRoom&&p.sit)?next():setTimeout(wait,400)};setTimeout(wait,600)};
-$('off').onclick=()=>{run++;window.speechSynthesis&&speechSynthesis.cancel();speaking=-1;view='off';$('say').textContent='رجعوا لمكاتبهم.';people.forEach(p=>go(p,false))};
+function normalizeLines(input){
+ if(Array.isArray(input)&&input.length){
+  return input.map(item=>{
+   if(Array.isArray(item))return [Number(item[0])||0,String(item[1]||'')];
+   const idx=ids.indexOf(item.agentId);
+   return [idx>=0?idx:0,String(item.text||'')];
+  }).filter(x=>x[1].trim());
+ }
+ const txt=String(input||'').trim();
+ return txt?[[0,txt]]:script;
+}
+function gather(input,title){
+ const id=++run;activeRunId=id;paused=false;
+ if($('pause'))$('pause').textContent='⏸ إيقاف';
+ window.speechSynthesis&&window.speechSynthesis.cancel();
+ speaking=-1;activeEnd=null;
+ activeTitle=title||'اجتماع مباشر';
+ activeQueue=normalizeLines(input);
+ activeIndex=0;
+ view='room';
+ people.forEach((p,i)=>setTimeout(()=>run===id&&go(p,true),i*220));
+ $('say').textContent='الوكلاء في طريقهم إلى قاعة الاجتماعات...';
+ const wait=()=>{if(run!==id)return;people.every(p=>p.inRoom&&p.sit)?playQueueStep(id):setTimeout(wait,350)};
+ setTimeout(wait,550);
+}
+$('meet').onclick=()=>gather(script,'اجتماع تجريبي');
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ استكمال':'⏸ إيقاف';if(paused&&window.speechSynthesis)try{speechSynthesis.pause()}catch{}else if(window.speechSynthesis)try{speechSynthesis.resume()}catch{}};
+$('next').onclick=()=>{paused=false;if($('pause'))$('pause').textContent='⏸ إيقاف';if(window.speechSynthesis)speechSynthesis.cancel();if(activeEnd)activeEnd();else playQueueStep(activeRunId);};
+$('off').onclick=()=>{run++;activeRunId=0;paused=false;activeEnd=null;window.speechSynthesis&&window.speechSynthesis.cancel();speaking=-1;view='off';$('say').textContent='رجعوا لمكاتبهم.';people.forEach(p=>go(p,false))};
 $('room').onclick=()=>{view='room'};
-$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊 الصوت':'🔇 صامت';if(!sound&&window.speechSynthesis)speechSynthesis.cancel()};
-function gather(text){const id=++run;view='room';people.forEach((p,i)=>setTimeout(()=>run===id&&go(p,true),i*250));
- const wait=()=>{if(run!==id)return;people.every(p=>p.inRoom&&p.sit)?tell(0,text):setTimeout(wait,400)};setTimeout(wait,600)}
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇';if(!sound&&window.speechSynthesis)speechSynthesis.cancel()};
 window.Office={mount(el){el.replaceChildren(box0)},meeting:gather};
 const ray=new T.Raycaster();
 R.domElement.onclick=(e)=>{const b=R.domElement.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},C);
@@ -3540,7 +3590,7 @@ window.sendToYamen=async function(e,overrideText){
  if(typeof pushHistory==='function')pushHistory('team',null,null,null,'office3d');
  window.render();
  const el=document.getElementById('office3d');if(el)Office.mount(el);
- Office.meeting(String(m.text).slice(0,600));
+ Office.meeting(Array.isArray(m.meetingLines)&&m.meetingLines.length?m.meetingLines:String(m.text).slice(0,600), 'اجتماع: '+text.slice(0,40));
 };}
 window.render();
 })();
