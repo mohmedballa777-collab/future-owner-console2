@@ -153,6 +153,12 @@ async function runWorkflow(env, wf, payload = {}) {
         } finally {
           clearTimeout(timer);
         }
+      } else if (step.type === 'telegram') {
+        const targetChat = step.chatId || env.TELEGRAM_CHAT_ID || env.TELEGRAM_OWNER_ID;
+        const msgText = String(step.body || step.text || payload.message || (`⚡ تشغيل مسار الأتمتة: ${wf.name}`));
+        const tg = await sendTelegramMessage(env, targetChat, msgText);
+        results.push({ type: 'telegram', ok: tg.ok, error: tg.ok ? undefined : (tg.error || 'Telegram error') });
+        if (!tg.ok) failed++;
       } else {
         results.push({ type: step.type || 'unknown', ok: false, error: 'نوع خطوة غير مدعوم' });
         failed++;
@@ -177,6 +183,177 @@ async function runWorkflow(env, wf, payload = {}) {
   ]);
 
   return { runId, workflowId: wf.id, status, durationMs, results };
+}
+
+
+async function sendTelegramMessage(env, chatId, text, replyToMessageId = null) {
+  if (!env.TELEGRAM_BOT_TOKEN || !chatId) return { ok: false, error: 'Missing TELEGRAM_BOT_TOKEN or chatId' };
+  const payload = {
+    chat_id: String(chatId),
+    text: String(text || '').slice(0, 4000)
+  };
+  if (replyToMessageId) payload.reply_to_message_id = replyToMessageId;
+  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: Boolean(res.ok && data.ok), data };
+}
+
+async function runYamenAI(env, opts = {}) {
+  await ensureSignalsTable(env);
+  const task = String(opts.task || '').trim();
+  if (!task) throw new Error('المهمة فارغة');
+  if (!env.GROQ_API_KEY && !env.GEMINI_API_KEY) {
+    throw new Error('أضف GROQ_API_KEY أو GEMINI_API_KEY في إعدادات الـ Worker.');
+  }
+
+  const [appsRes, sigRes, bcastRes, logsRes] = await Promise.all([
+    env.DB.prepare('SELECT id, name, status, version, opsToday FROM apps').all(),
+    env.DB.prepare('SELECT app_id, last_seen FROM app_signals').all(),
+    env.DB.prepare('SELECT id, title, priority, targets FROM broadcasts ORDER BY created_at DESC LIMIT 5').all(),
+    env.DB.prepare('SELECT actor, action, target FROM audit_logs ORDER BY created_at DESC LIMIT 8').all()
+  ]);
+  const apps = appsRes.results || [];
+  const sigMap = Object.fromEntries((sigRes.results || []).map(s => [s.app_id, s]));
+  const nowMs = Date.now();
+  const appsReport = apps.map(a => {
+    const lastSeen = sigMap[a.id]?.last_seen || null;
+    const minutesAgo = lastSeen ? Math.floor((nowMs - Date.parse(lastSeen)) / 60000) : null;
+    const isStale = a.status === 'active' && (minutesAgo === null || minutesAgo > 30);
+    return { id: a.id, name: a.name, status: a.status, ops: a.opsToday || 0, minAgo: minutesAgo, stale: isStale };
+  });
+  const broadcasts = bcastRes.results || [];
+  const logs = logsRes.results || [];
+  const history = Array.isArray(opts.history) ? opts.history.slice(-6) : [];
+  const historyText = history.length
+    ? 'سياق آخر الرسائل:\n' + history.map(h => (h.role === 'owner' ? 'المالك: ' : 'يامن: ') + String(h.text || '').slice(0, 180)).join('\n')
+    : '';
+
+  const agentId = (opts.agentId || '').trim();
+  const agentName = (opts.agentName || '').trim();
+  const agentRole = (opts.agentRole || '').trim();
+  const agentSpecialty = (opts.agentSpecialty || '').trim();
+  const isSpecializedAgent = Boolean(agentId && agentId !== 'agent-7' && agentName);
+  const isTeamMeeting = Boolean(opts.teamMeeting) || /(اجتماع|إجتماع|اجتمع|إجتمع|جمع التيم|جمع الفريق)/.test(task);
+
+  const teamCatalog = [
+    'agent-1: مهندس التطبيقات (Frontend/PWA/JS)',
+    'agent-2: مهندس البيانات (D1/SQL/APIs)',
+    'agent-3: مراقب الجودة والاختبار (QA/Security)',
+    'agent-4: مهندس الأتمتة (Workflows/Webhooks)',
+    'agent-5: خبير الوثائق والإدارة (Docs/Governance)',
+    'agent-6: محلل الأعمال والبيانات (KPIs/Analytics)',
+    'agent-7: المدير العام – يامن (قيادة الفريق)',
+    'agent-8: مانيوس – الذراع التنفيذي (التنفيذ متعدد الخطوات)'
+  ].join(' | ');
+
+  const systemPrompt = isSpecializedAgent ? [
+    `أنت ${agentName} ضمن فريق وكلاء منظومة المستقبل (المالك: محمد مصطفى بله).`,
+    `دورك: ${agentRole || 'وكيل متخصص'} | تخصصك: ${agentSpecialty || 'عام'}.`,
+    'قواعد الرد:',
+    '1. ادخل مباشرة في التحليل والتقرير العملي من أول كلمة بدون ترحيب.',
+    '2. قدّم تقريراً مختصراً ومرتباً (3 إلى 5 نقاط قصيرة أو سطور واضحة) مناسب للقراءة الصوتية المباشرة.',
+    '3. أجب JSON فقط: {"reply":"تقريرك العملي","suggestedAction":null}',
+    'التطبيقات: ' + JSON.stringify(appsReport)
+  ].join('\n') : isTeamMeeting && opts.fromTelegram ? [
+    'أنت يامن وتقود اجتماعاً سريعاً لفريق وكلاء منظومة المستقبل داخل قروب تيليجرام (المالك: محمد مصطفى بله).',
+    'اعرض ردود الوكلاء المختصين باختصار في سطور منظمة هكذا:',
+    '[مهندس البيانات]: ...',
+    '[مراقب الجودة]: ...',
+    '[مهندس الأتمتة]: ...',
+    '[يامن – الخلاصة]: ...',
+    'فريق الوكلاء: ' + teamCatalog,
+    'التطبيقات: ' + JSON.stringify(appsReport),
+    'آخر السجل: ' + JSON.stringify(logs),
+    'أجب JSON فقط: {"reply":"محضر الاجتماع المختصر","suggestedAction":null}'
+  ].join('\n') : [
+    'أنت يامن، مدير العمليات الذكي وقائد فريق الوكلاء لمنظومة المستقبل (المالك: محمد مصطفى بله).',
+    'قواعد الرد الصارمة:',
+    '1. ادخل في الإجابة مباشرة من أول كلمة. ممنوع تماماً قول «أهلاً بك» أو «مرحباً» أو «أنا يامن» أو أي ترحيب متكرر (إلا إذا كانت رسالة المالك تحية فقط).',
+    '2. اكتب بعربية طبيعية سريعة ومختصرة جداً (1 إلى 4 أسطر واضحة بدون حشو).',
+    '3. إذا سأل المالك سؤالاً عادياً اجعل suggestedAction = null. وإذا طلب إجراءً (إيقاف/تشغيل تطبيق، بث إشعار، حذف إشعار، Force Reload، أو إسناد مهمة لأحد الوكلاء الـ8) املأ suggestedAction ليوافق عليه.',
+    '4. نبّه باختصار فقط إذا سأل عن حالة المنظومة وكان هناك تطبيق active و stale = true.',
+    'فريق الوكلاء المتاح: ' + teamCatalog,
+    'التطبيقات: ' + JSON.stringify(appsReport),
+    'الإشعارات: ' + JSON.stringify(broadcasts),
+    'آخر السجل: ' + JSON.stringify(logs),
+    'أجب JSON فقط:',
+    '{"reply":"إجابتك المباشرة","suggestedAction":null}',
+    'أنواع suggestedAction المسموحة:',
+    '- {"type":"toggle_app","appId":"...","appName":"...","status":"paused|active"}',
+    '- {"type":"broadcast","title":"...","body":"...","targets":"all أو [\\"appId\\"]","priority":"normal|important|urgent"}',
+    '- {"type":"delete_broadcast","id":"...","title":"..."}',
+    '- {"type":"force_reload","appId":"appId أو all","appName":"..."}',
+    '- {"type":"assign_task","agentId":"agent-1..agent-8","agentName":"...","title":"عنوان المهمة","notes":"تفاصيل مختصرة"}'
+  ].join('\n');
+
+  let rawText = '';
+  let usedModel = '';
+
+  if (env.GROQ_API_KEY) {
+    try {
+      const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + env.GROQ_API_KEY
+        },
+        body: JSON.stringify({
+          model: 'openai/gpt-oss-120b',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: (historyText ? historyText + '\n\n' : '') + 'المالك: ' + task }
+          ],
+          temperature: 0.35,
+          max_tokens: opts.fromTelegram && isTeamMeeting ? 550 : 320,
+          response_format: { type: 'json_object' }
+        })
+      });
+      if (gRes.ok) {
+        const gJson = await gRes.json();
+        rawText = gJson?.choices?.[0]?.message?.content || '';
+        if (rawText) usedModel = 'groq:gpt-oss-120b';
+      }
+    } catch {}
+  }
+
+  if (!rawText && env.GEMINI_API_KEY) {
+    const aiRes = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + env.GEMINI_API_KEY,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: systemPrompt + (historyText ? '\n\n' + historyText : '') + '\n\nالمالك: ' + task }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.35,
+            maxOutputTokens: opts.fromTelegram && isTeamMeeting ? 550 : 320
+          }
+        })
+      }
+    );
+    const aiJson = await aiRes.json();
+    if (!aiRes.ok) {
+      throw new Error('خطأ من Gemini: ' + (aiJson?.error?.message || aiRes.status));
+    }
+    rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    usedModel = 'gemini-3.5-flash-lite';
+  }
+
+  if (!rawText) throw new Error('لا يوجد رد من Groq أو Gemini.');
+
+  let result = {};
+  try { result = JSON.parse(rawText); } catch { result = { reply: rawText, suggestedAction: null }; }
+  result.model = usedModel;
+
+  await env.DB.prepare('INSERT INTO audit_logs (id, actor, action, target, type) VALUES (?, ?, ?, ?, ?)')
+    .bind('log-' + Date.now(), isSpecializedAgent ? agentName : 'يامن', task.slice(0, 120), opts.fromTelegram ? 'تيليجرام' : (isSpecializedAgent ? agentId : 'الوكيل الموحد'), 'info').run();
+
+  return result;
 }
 
 function checkOwnerAuth(request, env, cors) {
@@ -290,7 +467,78 @@ export default {
         return Response.json({ ok: true, triggered: runs.length, runs }, { headers: cors });
       }
 
-      // === 3) حماية مسارات المالك بـ OWNER_TOKEN ===
+      // === 2.5) مستقبل بوت تيليجرام (يامن + قروب الوكلاء) ===
+      if (url.pathname === '/api/telegram/webhook' && request.method === 'POST') {
+        if (env.TELEGRAM_SECRET) {
+          const sec = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
+          if (sec !== env.TELEGRAM_SECRET) {
+            return new Response('Forbidden', { status: 403 });
+          }
+        }
+        const update = await request.json().catch(() => ({}));
+        const msg = update.message || update.edited_message;
+        if (!msg || !msg.text || msg.from?.is_bot) {
+          return Response.json({ ok: true });
+        }
+        const chatId = msg.chat?.id;
+        const userId = String(msg.from?.id || '');
+        const text = String(msg.text || '').trim();
+
+        // /id command works during initial setup to reveal user_id and chat_id
+        if (text === '/id' || text.startsWith('/id@')) {
+          await sendTelegramMessage(
+            env,
+            chatId,
+            `معرّفك (TELEGRAM_OWNER_ID):\n${userId}\n\nمعرّف المحادثة/القروب (TELEGRAM_CHAT_ID):\n${chatId}`,
+            msg.message_id
+          );
+          return Response.json({ ok: true });
+        }
+
+        // Security guard: only owner can command Yamen
+        if (env.TELEGRAM_OWNER_ID && userId !== String(env.TELEGRAM_OWNER_ID)) {
+          return Response.json({ ok: true, ignored: 'unauthorized' });
+        }
+        if (!env.TELEGRAM_OWNER_ID) {
+          await sendTelegramMessage(
+            env,
+            chatId,
+            `لأمان منظومتك، أضف TELEGRAM_OWNER_ID في Cloudflare Secrets بهذه القيمة أولاً:\n${userId}\n\n(ومعرّف المحادثة/القروب هو: ${chatId})`,
+            msg.message_id
+          );
+          return Response.json({ ok: true });
+        }
+
+        // Quick /status command directly from D1
+        if (text === '/status' || text.startsWith('/status@')) {
+          await ensureSignalsTable(env);
+          await ensureAutomationTables(env);
+          const [appsRes, wfRes] = await Promise.all([
+            env.DB.prepare('SELECT name, status, opsToday FROM apps').all(),
+            env.DB.prepare('SELECT COUNT(*) AS cnt FROM workflows WHERE enabled = 1').first()
+          ]);
+          const apps = appsRes.results || [];
+          const activeCount = apps.filter(a => a.status === 'active').length;
+          const summary = [
+            `📊 حالة منظومة المستقبل`,
+            `التطبيقات النشطة: ${activeCount} / ${apps.length}`,
+            `مسارات الأتمتة المفعّلة: ${wfRes?.cnt || 0}`,
+            ...apps.slice(0, 8).map(a => `${a.status === 'active' ? '🟢' : '⏸️'} ${a.name} (${a.opsToday || 0} عملية)`)
+          ].join('\n');
+          await sendTelegramMessage(env, chatId, summary, msg.message_id);
+          return Response.json({ ok: true });
+        }
+
+        try {
+          const result = await runYamenAI(env, { task: text, fromTelegram: true });
+          await sendTelegramMessage(env, chatId, result.reply || 'تم.', msg.message_id);
+        } catch (err) {
+          await sendTelegramMessage(env, chatId, '⚠️ ' + (err.message || 'تعذر تشغيل يامن حالياً.'), msg.message_id);
+        }
+        return Response.json({ ok: true });
+      }
+
+            // === 3) حماية مسارات المالك بـ OWNER_TOKEN ===
       const authError = checkOwnerAuth(request, env, cors);
       if (authError) return authError;
 
@@ -337,7 +585,23 @@ export default {
         return Response.json({ ok: true, run }, { headers: cors });
       }
 
-      // === 5) مسارات لوحة المالك الأساسية ===
+      if (url.pathname === '/api/telegram/setup' && request.method === 'POST') {
+        if (!env.TELEGRAM_BOT_TOKEN) {
+          return Response.json({ ok: false, error: 'أضف TELEGRAM_BOT_TOKEN في Cloudflare Secrets أولاً.' }, { status: 400, headers: cors });
+        }
+        const webhookUrl = `${url.origin}/api/telegram/webhook`;
+        const payload = { url: webhookUrl, allowed_updates: ['message'] };
+        if (env.TELEGRAM_SECRET) payload.secret_token = env.TELEGRAM_SECRET;
+        const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/setWebhook`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await r.json().catch(() => ({}));
+        return Response.json({ ok: Boolean(r.ok && data.ok), webhookUrl, telegram: data }, { headers: cors });
+      }
+
+            // === 5) مسارات لوحة المالك الأساسية ===
       if (url.pathname === '/api/bootstrap' && request.method === 'GET') {
         await ensureSignalsTable(env);
         await ensureAutomationTables(env);
@@ -442,147 +706,8 @@ export default {
 
       // === 6) يامن (Groq السريع أولاً + Gemini احتياطي تلقائي) ===
       if (url.pathname === '/api/agent-run' && request.method === 'POST') {
-        await ensureSignalsTable(env);
         const body = await request.json();
-        const task = (body.task || '').trim();
-        if (!task) return Response.json({ ok: false, error: 'المهمة فارغة' }, { status: 400, headers: cors });
-        if (!env.GROQ_API_KEY && !env.GEMINI_API_KEY) {
-          return Response.json({ ok: false, error: 'أضف GROQ_API_KEY أو GEMINI_API_KEY في إعدادات الـ Worker.' }, { status: 400, headers: cors });
-        }
-
-        const [appsRes, sigRes, bcastRes, logsRes] = await Promise.all([
-          env.DB.prepare('SELECT id, name, status, version, opsToday FROM apps').all(),
-          env.DB.prepare('SELECT app_id, last_seen FROM app_signals').all(),
-          env.DB.prepare('SELECT id, title, priority, targets FROM broadcasts ORDER BY created_at DESC LIMIT 5').all(),
-          env.DB.prepare('SELECT actor, action, target FROM audit_logs ORDER BY created_at DESC LIMIT 8').all()
-        ]);
-        const apps = appsRes.results || [];
-        const sigMap = Object.fromEntries((sigRes.results || []).map(s => [s.app_id, s]));
-        const nowMs = Date.now();
-        const appsReport = apps.map(a => {
-          const lastSeen = sigMap[a.id]?.last_seen || null;
-          const minutesAgo = lastSeen ? Math.floor((nowMs - Date.parse(lastSeen)) / 60000) : null;
-          const isStale = a.status === 'active' && (minutesAgo === null || minutesAgo > 30);
-          return { id: a.id, name: a.name, status: a.status, ops: a.opsToday || 0, minAgo: minutesAgo, stale: isStale };
-        });
-        const broadcasts = bcastRes.results || [];
-        const logs = logsRes.results || [];
-        const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
-        const historyText = history.length
-          ? 'سياق آخر الرسائل:\n' + history.map(h => (h.role === 'owner' ? 'المالك: ' : 'يامن: ') + String(h.text || '').slice(0, 180)).join('\n')
-          : '';
-
-        const agentId = (body.agentId || '').trim();
-        const agentName = (body.agentName || '').trim();
-        const agentRole = (body.agentRole || '').trim();
-        const agentSpecialty = (body.agentSpecialty || '').trim();
-        const isSpecializedAgent = Boolean(agentId && agentId !== 'agent-7' && agentName);
-
-        const teamCatalog = [
-          'agent-1: مهندس التطبيقات (Frontend/PWA/JS)',
-          'agent-2: مهندس البيانات (D1/SQL/APIs)',
-          'agent-3: مراقب الجودة والاختبار (QA/Security)',
-          'agent-4: مهندس الأتمتة (Workflows/Webhooks)',
-          'agent-5: خبير الوثائق والإدارة (Docs/Governance)',
-          'agent-6: محلل الأعمال والبيانات (KPIs/Analytics)',
-          'agent-7: المدير العام – يامن (قيادة الفريق)',
-          'agent-8: مانيوس – الذراع التنفيذي (التنفيذ متعدد الخطوات)'
-        ].join(' | ');
-
-        const systemPrompt = isSpecializedAgent ? [
-          `أنت ${agentName} ضمن فريق وكلاء منظومة المستقبل (المالك: محمد مصطفى بله).`,
-          `دورك: ${agentRole || 'وكيل متخصص'} | تخصصك: ${agentSpecialty || 'عام'}.`,
-          'قواعد الرد:',
-          '1. ادخل مباشرة في التحليل والتقرير العملي من أول كلمة بدون ترحيب.',
-          '2. قدّم تقريراً مختصراً ومرتباً (3 إلى 5 نقاط قصيرة أو سطور واضحة) مناسب للقراءة الصوتية المباشرة.',
-          '3. أجب JSON فقط: {"reply":"تقريرك العملي","suggestedAction":null}',
-          'التطبيقات: ' + JSON.stringify(appsReport)
-        ].join('\n') : [
-          'أنت يامن، مدير العمليات الذكي وقائد فريق الوكلاء لمنظومة المستقبل (المالك: محمد مصطفى بله).',
-          'قواعد الرد الصارمة:',
-          '1. ادخل في الإجابة مباشرة من أول كلمة. ممنوع تماماً قول «أهلاً بك» أو «مرحباً» أو «أنا يامن» أو أي ترحيب متكرر (إلا إذا كانت رسالة المالك تحية فقط).',
-          '2. اكتب بعربية طبيعية سريعة ومختصرة جداً (1 إلى 4 أسطر واضحة بدون حشو).',
-          '3. إذا سأل المالك سؤالاً عادياً اجعل suggestedAction = null. وإذا طلب إجراءً (إيقاف/تشغيل تطبيق، بث إشعار، حذف إشعار، Force Reload، أو إسناد مهمة لأحد الوكلاء الـ8) املأ suggestedAction ليوافق عليه.',
-          '4. نبّه باختصار فقط إذا سأل عن حالة المنظومة وكان هناك تطبيق active و stale = true.',
-          'فريق الوكلاء المتاح: ' + teamCatalog,
-          'التطبيقات: ' + JSON.stringify(appsReport),
-          'الإشعارات: ' + JSON.stringify(broadcasts),
-          'آخر السجل: ' + JSON.stringify(logs),
-          'أجب JSON فقط:',
-          '{"reply":"إجابتك المباشرة","suggestedAction":null}',
-          'أنواع suggestedAction المسموحة:',
-          '- {"type":"toggle_app","appId":"...","appName":"...","status":"paused|active"}',
-          '- {"type":"broadcast","title":"...","body":"...","targets":"all أو [\\"appId\\"]","priority":"normal|important|urgent"}',
-          '- {"type":"delete_broadcast","id":"...","title":"..."}',
-          '- {"type":"force_reload","appId":"appId أو all","appName":"..."}',
-          '- {"type":"assign_task","agentId":"agent-1..agent-8","agentName":"...","title":"عنوان المهمة","notes":"تفاصيل مختصرة"}'
-        ].join('\n');
-
-        let rawText = '';
-        let usedModel = '';
-
-        if (env.GROQ_API_KEY) {
-          try {
-            const gRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + env.GROQ_API_KEY
-              },
-              body: JSON.stringify({
-                model: 'openai/gpt-oss-120b',
-                messages: [
-                  { role: 'system', content: systemPrompt },
-                  { role: 'user', content: (historyText ? historyText + '\n\n' : '') + 'المالك: ' + task }
-                ],
-                temperature: 0.35,
-                max_tokens: 320,
-                response_format: { type: 'json_object' }
-              })
-            });
-            if (gRes.ok) {
-              const gJson = await gRes.json();
-              rawText = gJson?.choices?.[0]?.message?.content || '';
-              if (rawText) usedModel = 'groq:gpt-oss-120b';
-            }
-          } catch {}
-        }
-
-        if (!rawText && env.GEMINI_API_KEY) {
-          const aiRes = await fetch(
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + env.GEMINI_API_KEY,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: systemPrompt + (historyText ? '\n\n' + historyText : '') + '\n\nالمالك: ' + task }] }],
-                generationConfig: {
-                  responseMimeType: 'application/json',
-                  temperature: 0.35,
-                  maxOutputTokens: 320
-                }
-              })
-            }
-          );
-          const aiJson = await aiRes.json();
-          if (!aiRes.ok) {
-            return Response.json({ ok: false, error: 'خطأ من Gemini: ' + (aiJson?.error?.message || aiRes.status) }, { status: 500, headers: cors });
-          }
-          rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          usedModel = 'gemini-3.5-flash-lite';
-        }
-
-        if (!rawText) {
-          return Response.json({ ok: false, error: 'لا يوجد رد من Groq أو Gemini.' }, { status: 500, headers: cors });
-        }
-
-        let result = {};
-        try { result = JSON.parse(rawText); } catch { result = { reply: rawText, suggestedAction: null }; }
-        result.model = usedModel;
-
-        await env.DB.prepare('INSERT INTO audit_logs (id, actor, action, target, type) VALUES (?, ?, ?, ?, ?)')
-          .bind('log-' + Date.now(), isSpecializedAgent ? agentName : 'يامن', task.slice(0, 120), isSpecializedAgent ? agentId : 'الوكيل الموحد', 'info').run();
-
+        const result = await runYamenAI(env, body);
         return Response.json({ ok: true, result }, { headers: cors });
       }
 
@@ -595,5 +720,25 @@ export default {
     } catch (err) {
       return Response.json({ ok: false, error: err.message }, { status: 500, headers: cors });
     }
+  },
+
+  async scheduled(event, env) {
+    try {
+      await ensureAutomationTables(env);
+      const rows = (await env.DB.prepare(
+        "SELECT * FROM workflows WHERE enabled = 1 AND trigger_type = 'cron'"
+      ).all()).results || [];
+      for (const wf of rows) {
+        await runWorkflow(env, wf, { cron: event.cron || 'scheduled' });
+      }
+      if (!rows.length && env.TELEGRAM_BOT_TOKEN && (env.TELEGRAM_CHAT_ID || env.TELEGRAM_OWNER_ID)) {
+        const appsRes = await env.DB.prepare('SELECT name, status, opsToday FROM apps').all();
+        const apps = appsRes.results || [];
+        const activeCount = apps.filter(a => a.status === 'active').length;
+        const msg = `☀️ ملخص تلقائي — منظومة المستقبل\nالتطبيقات النشطة: ${activeCount} / ${apps.length}\n` +
+          apps.slice(0, 8).map(a => `${a.status === 'active' ? '🟢' : '⏸️'} ${a.name} (${a.opsToday || 0})`).join('\n');
+        await sendTelegramMessage(env, env.TELEGRAM_CHAT_ID || env.TELEGRAM_OWNER_ID, msg);
+      }
+    } catch {}
   }
 };
