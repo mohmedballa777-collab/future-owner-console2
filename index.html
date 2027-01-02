@@ -1945,6 +1945,23 @@
         addLog('يامن (بموافقة المالك)', `إسناد مهمة إلى ${targetName}: ${act.title || ''}`, targetId, 'success');
         toast(`تم إسناد المهمة إلى ${targetName} وجاري تنفيذها تلقائياً...`);
         setTimeout(() => runTeamTaskAuto(assignedTaskId, { speak: false }), 150);
+      } else if (act.type === 'send_telegram') {
+        const tgText = String(act.text || act.body || msg.text || '').trim();
+        try {
+          const apiBase = (state.apiUrl || DEFAULT_WORKER_URL).replace(/\/+$/, '');
+          const headers = { 'Content-Type': 'application/json' };
+          if (state.apiToken) headers['Authorization'] = `Bearer ${state.apiToken}`;
+          const res = await fetch(`${apiBase}/api/telegram/send`, {
+            method: 'POST', headers, body: JSON.stringify({ text: tgText })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+          addLog('يامن (بموافقة المالك)', 'إرسال رسالة إلى بوت تيليجرام', 'تيليجرام', 'success');
+          toast('✓ تم الإرسال إلى بوت يامن في تيليجرام!');
+        } catch (err) {
+          toast('تعذر الإرسال إلى تيليجرام: ' + (err.message || 'تحقق من تحديث worker.js'), 'warn');
+          return;
+        }
       }
 
       msg.actionStatus = 'done';
@@ -2502,7 +2519,7 @@
               </button>
               <div class="min-w-0">
                 <h1 class="text-xs sm:text-sm font-black truncate">غرفة الوكلاء — المكتب 3D</h1>
-                <p class="text-[9.5px] truncate" style="color: var(--text-muted);">اضغط أي شخصية أو اسم لدخول مكتب الوكيل الخاص • v8</p>
+                <p class="text-[9.5px] truncate" style="color: var(--text-muted);">اضغط أي شخصية أو اسم لدخول مكتب الوكيل الخاص • v9</p>
               </div>
             </div>
             <span class="text-[9.5px] font-bold px-2.5 py-1 rounded-full shrink-0" style="background: rgba(16,185,129,0.14); color: #10b981;">● ${team.length} متصل</span>

@@ -287,7 +287,8 @@ async function runYamenAI(env, opts = {}) {
     '- {"type":"broadcast","title":"...","body":"...","targets":"all أو [\\"appId\\"]","priority":"normal|important|urgent"}',
     '- {"type":"delete_broadcast","id":"...","title":"..."}',
     '- {"type":"force_reload","appId":"appId أو all","appName":"..."}',
-    '- {"type":"assign_task","agentId":"agent-1..agent-8","agentName":"...","title":"عنوان المهمة","notes":"تفاصيل مختصرة"}'
+    '- {"type":"assign_task","agentId":"agent-1..agent-8","agentName":"...","title":"عنوان المهمة","notes":"تفاصيل مختصرة"}',
+    '- {"type":"send_telegram","text":"نص الرسالة أو التقرير المطلوب إرساله لبوت تيليجرام"}'
   ].join('\n');
 
   let rawText = '';
@@ -364,6 +365,12 @@ async function runYamenAI(env, opts = {}) {
     }
     if (!result.reply) {
       result.reply = result.meetingLines.map(l => `[${l.name}]: ${l.text}`).join('\n');
+    }
+    if (!opts.fromTelegram && env.TELEGRAM_BOT_TOKEN && (env.TELEGRAM_CHAT_ID || env.TELEGRAM_OWNER_ID)) {
+      const minutesText = `📋 محضر اجتماع مباشر — منظومة المستقبل\n\n` +
+        result.meetingLines.map(l => `• ${l.name}: ${l.text}`).join('\n');
+      const tgSent = await sendTelegramMessage(env, env.TELEGRAM_CHAT_ID || env.TELEGRAM_OWNER_ID, minutesText);
+      result.sentToTelegram = tgSent.ok;
     }
   }
 
@@ -616,6 +623,22 @@ export default {
         });
         const data = await r.json().catch(() => ({}));
         return Response.json({ ok: Boolean(r.ok && data.ok), webhookUrl, telegram: data }, { headers: cors });
+      }
+
+      if (url.pathname === '/api/telegram/send' && request.method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        const msgText = String(b.text || b.message || '').trim();
+        if (!msgText) {
+          return Response.json({ ok: false, error: 'نص الرسالة فارغ.' }, { status: 400, headers: cors });
+        }
+        const targetChat = b.chatId || env.TELEGRAM_CHAT_ID || env.TELEGRAM_OWNER_ID;
+        const tg = await sendTelegramMessage(env, targetChat, msgText);
+        if (!tg.ok) {
+          return Response.json({ ok: false, error: tg.error || 'تعذر الإرسال إلى تيليجرام.' }, { status: 500, headers: cors });
+        }
+        await env.DB.prepare('INSERT INTO audit_logs (id, actor, action, target, type) VALUES (?, ?, ?, ?, ?)')
+          .bind('log-' + Date.now(), 'يامن', 'إرسال رسالة إلى تيليجرام', String(targetChat), 'success').run();
+        return Response.json({ ok: true }, { headers: cors });
       }
 
             // === 5) مسارات لوحة المالك الأساسية ===
