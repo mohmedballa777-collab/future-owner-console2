@@ -73,9 +73,14 @@ const CONNECTOR_JS = [
 ].join("\n");
 
 async function ensureSignalsTable(env) {
-  await env.DB.prepare(
-    'CREATE TABLE IF NOT EXISTS app_signals (app_id TEXT PRIMARY KEY, last_seen TEXT, reload_at TEXT)'
-  ).run();
+  await env.DB.batch([
+    env.DB.prepare(
+      'CREATE TABLE IF NOT EXISTS app_signals (app_id TEXT PRIMARY KEY, last_seen TEXT, reload_at TEXT)'
+    ),
+    env.DB.prepare(
+      'CREATE TABLE IF NOT EXISTS app_metrics (app_id TEXT PRIMARY KEY, companies_count INTEGER DEFAULT 0, users_count INTEGER DEFAULT 0, ops_today INTEGER DEFAULT 0, errors_today INTEGER DEFAULT 0, last_error TEXT, extra_json TEXT, updated_at TEXT)'
+    )
+  ]);
 }
 
 async function ensureAutomationTables(env) {
@@ -159,6 +164,21 @@ async function runWorkflow(env, wf, payload = {}) {
         const tg = await sendTelegramMessage(env, targetChat, msgText);
         results.push({ type: 'telegram', ok: tg.ok, error: tg.ok ? undefined : (tg.error || 'Telegram error') });
         if (!tg.ok) failed++;
+      } else if (step.type === 'ai_report') {
+        const aiTask = String(step.body || step.prompt || `قدّم تقريراً مختصراً عن حالة المنظومة لتنفيذ المسار: ${wf.name}`);
+        const resAi = await runYamenAI(env, {
+          task: aiTask,
+          agentId: step.agentId || 'agent-7',
+          agentName: step.agentName || '',
+          fromTelegram: false
+        });
+        const repText = `🤖 تقرير آلي (${wf.name})\n\n${resAi.reply || ''}`;
+        let tgOk = false;
+        if (env.TELEGRAM_BOT_TOKEN && (step.chatId || env.TELEGRAM_CHAT_ID || env.TELEGRAM_OWNER_ID)) {
+          const tg = await sendTelegramMessage(env, step.chatId || env.TELEGRAM_CHAT_ID || env.TELEGRAM_OWNER_ID, repText);
+          tgOk = tg.ok;
+        }
+        results.push({ type: 'ai_report', ok: true, sentToTelegram: tgOk });
       } else {
         results.push({ type: step.type || 'unknown', ok: false, error: 'نوع خطوة غير مدعوم' });
         failed++;
@@ -455,6 +475,44 @@ export default {
         return Response.json({ ok: true }, { headers: cors });
       }
 
+      if (url.pathname === '/api/app-metrics' && request.method === 'POST') {
+        await ensureSignalsTable(env);
+        const expected = env.APP_METRICS_SECRET || env.WEBHOOK_SECRET || env.OWNER_TOKEN || '';
+        if (expected) {
+          const provided =
+            request.headers.get('X-App-Secret') ||
+            request.headers.get('X-Webhook-Secret') ||
+            (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim() || '';
+          if (provided !== expected) {
+            return Response.json({ ok: false, error: 'مفتاح ربط التطبيق غير صحيح.' }, { status: 401, headers: cors });
+          }
+        }
+        const m = await request.json().catch(() => ({}));
+        const appId = String(m.appId || m.app_id || '').trim();
+        if (!appId) {
+          return Response.json({ ok: false, error: 'appId مطلوب.' }, { status: 400, headers: cors });
+        }
+        const now = new Date().toISOString();
+        const companies = Number(m.companies ?? m.companies_count ?? 0) || 0;
+        const users = Number(m.users ?? m.users_count ?? 0) || 0;
+        const opsToday = Number(m.opsToday ?? m.ops_today ?? 0) || 0;
+        const errorsToday = Number(m.errorsToday ?? m.errors_today ?? 0) || 0;
+        const lastError = String(m.lastError || m.last_error || '').slice(0, 300);
+        const extraJson = JSON.stringify(m.extra || {});
+        await env.DB.batch([
+          env.DB.prepare(
+            'INSERT OR REPLACE INTO app_metrics (app_id, companies_count, users_count, ops_today, errors_today, last_error, extra_json, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+          ).bind(appId, companies, users, opsToday, errorsToday, lastError, extraJson, now),
+          env.DB.prepare(
+            'UPDATE apps SET users = ?, opsToday = CASE WHEN ? > 0 THEN ? ELSE COALESCE(opsToday, 0) END WHERE id = ?'
+          ).bind(users, opsToday, opsToday, appId),
+          env.DB.prepare(
+            'INSERT INTO app_signals (app_id, last_seen) VALUES (?, ?) ON CONFLICT(app_id) DO UPDATE SET last_seen = excluded.last_seen'
+          ).bind(appId, now)
+        ]);
+        return Response.json({ ok: true, appId, updatedAt: now }, { headers: cors });
+      }
+
       if (url.pathname === '/api/notifications' && request.method === 'GET') {
         const appId = url.searchParams.get('app') || 'all';
         const rows = (await env.DB.prepare('SELECT * FROM broadcasts ORDER BY created_at DESC LIMIT 20').all()).results || [];
@@ -645,9 +703,10 @@ export default {
       if (url.pathname === '/api/bootstrap' && request.method === 'GET') {
         await ensureSignalsTable(env);
         await ensureAutomationTables(env);
-        const [appsRes, sigRes, bcastRes, agentsRes, logsRes, wfRes] = await Promise.all([
+        const [appsRes, sigRes, metRes, bcastRes, agentsRes, logsRes, wfRes] = await Promise.all([
           env.DB.prepare('SELECT * FROM apps').all(),
           env.DB.prepare('SELECT * FROM app_signals').all(),
+          env.DB.prepare('SELECT * FROM app_metrics').all(),
           env.DB.prepare('SELECT * FROM broadcasts ORDER BY created_at DESC LIMIT 50').all(),
           env.DB.prepare('SELECT * FROM agents').all(),
           env.DB.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 50').all(),
@@ -655,12 +714,23 @@ export default {
         ]);
         const apps = appsRes.results || [];
         const signals = sigRes.results || [];
+        const metrics = metRes.results || [];
         const sigMap = Object.fromEntries(signals.map(s => [s.app_id, s]));
-        const appsWithSignals = apps.map(a => ({
-          ...a,
-          lastSeen: sigMap[a.id]?.last_seen || null,
-          reloadAt: sigMap[a.id]?.reload_at || null
-        }));
+        const metMap = Object.fromEntries(metrics.map(m => [m.app_id, m]));
+        const appsWithSignals = apps.map(a => {
+          const mt = metMap[a.id];
+          return {
+            ...a,
+            users: mt ? (mt.users_count || a.users || 0) : (a.users || 0),
+            companies: mt ? (mt.companies_count || 0) : (a.companies || 0),
+            opsToday: mt ? (mt.ops_today || a.opsToday || 0) : (a.opsToday || 0),
+            errorsToday: mt ? (mt.errors_today || 0) : 0,
+            lastError: mt ? (mt.last_error || '') : '',
+            metricsUpdatedAt: mt ? (mt.updated_at || null) : null,
+            lastSeen: sigMap[a.id]?.last_seen || null,
+            reloadAt: sigMap[a.id]?.reload_at || null
+          };
+        });
         const broadcasts = bcastRes.results || [];
         const agents = agentsRes.results || [];
         const logs = logsRes.results || [];

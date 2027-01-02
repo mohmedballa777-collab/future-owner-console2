@@ -2072,52 +2072,89 @@
       </div>`;
     }
 
+    let wfDraftSteps = [];
+
+    function renderWfDraftSteps() {
+      const box = document.getElementById('wf-steps-list');
+      if (!box) return;
+      box.innerHTML = wfDraftSteps.map((st, idx) => `
+        <div class="rounded-xl p-2.5 space-y-1.5" style="background: rgba(24,119,242,0.06); border: 1px solid var(--border);">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black" style="color: var(--primary);">الخطوة ${idx + 1}</span>
+            ${wfDraftSteps.length > 1 ? `<button type="button" onclick="removeWfDraftStep(${idx})" class="text-[10px] font-bold" style="color: var(--danger);">حذف</button>` : ''}
+          </div>
+          <select onchange="wfDraftSteps[${idx}].type=this.value;renderWfDraftSteps();" class="input-field w-full rounded-lg px-2 py-1.5 text-[11px] font-bold">
+            <option value="telegram" ${st.type === 'telegram' ? 'selected' : ''}>إرسال رسالة إلى تيليجرام</option>
+            <option value="ai_report" ${st.type === 'ai_report' ? 'selected' : ''}>تقرير ذكاء اصطناعي (يامن) ← تيليجرام</option>
+            <option value="broadcast" ${st.type === 'broadcast' ? 'selected' : ''}>بث إشعار للتطبيقات</option>
+            <option value="force_reload" ${st.type === 'force_reload' ? 'selected' : ''}>إعادة تحميل عن بُعد (Force Reload)</option>
+            <option value="toggle_app" ${st.type === 'toggle_app' ? 'selected' : ''}>إيقاف/تشغيل تطبيق</option>
+            <option value="webhook" ${st.type === 'webhook' ? 'selected' : ''}>إرسال Webhook خارجي (HTTPS)</option>
+          </select>
+          ${(st.type === 'force_reload' || st.type === 'toggle_app' || st.type === 'webhook' || st.type === 'broadcast')
+            ? `<input value="${escapeHtml(st.target || '')}" oninput="wfDraftSteps[${idx}].target=this.value" class="input-field w-full rounded-lg px-2.5 py-1.5 text-[11px]" placeholder="${st.type === 'webhook' ? 'https://...' : st.type === 'broadcast' ? 'عنوان الإشعار' : 'معرّف التطبيق (أو all)'}" />`
+            : ''}
+          ${(st.type === 'telegram' || st.type === 'ai_report' || st.type === 'broadcast')
+            ? `<textarea rows="2" oninput="wfDraftSteps[${idx}].body=this.value" class="input-field w-full rounded-lg px-2.5 py-1.5 text-[11px]" placeholder="${st.type === 'ai_report' ? 'موضوع التقرير المطلوب من يامن...' : 'نص الرسالة...'}">${escapeHtml(st.body || '')}</textarea>`
+            : ''}
+          ${st.type === 'toggle_app'
+            ? `<select onchange="wfDraftSteps[${idx}].status=this.value" class="input-field w-full rounded-lg px-2 py-1 text-[10.5px]">
+                 <option value="paused" ${st.status !== 'active' ? 'selected' : ''}>إيقاف مؤقت (صيانة)</option>
+                 <option value="active" ${st.status === 'active' ? 'selected' : ''}>تشغيل</option>
+               </select>`
+            : ''}
+        </div>
+      `).join('');
+    }
+
+    function addWfDraftStep() {
+      wfDraftSteps.push({ type: 'telegram', target: '', body: '', status: 'paused' });
+      renderWfDraftSteps();
+    }
+    function removeWfDraftStep(idx) {
+      wfDraftSteps.splice(idx, 1);
+      renderWfDraftSteps();
+    }
+
     function openAddWorkflowModal() {
+      wfDraftSteps = [{ type: 'telegram', target: '', body: '', status: 'paused' }];
       showModal(`
-        <div class="space-y-3">
+        <div class="space-y-3 max-h-[80vh] overflow-y-auto pl-1">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-black">إنشاء مسار أتمتة (Micro-workflow)</h2>
+            <h2 class="text-sm font-black">إنشاء مسار أتمتة متكامل</h2>
             <button onclick="closeOverlayWithHistory('modal')" class="text-xs font-bold opacity-70">✕</button>
           </div>
           <form onsubmit="saveNewWorkflow(event)" class="space-y-2.5">
             <div>
               <label class="block text-[10.5px] font-bold mb-1">اسم المسار</label>
-              <input id="wf-name" required class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="مثال: إشعار صيانة + إعادة تحميل" />
+              <input id="wf-name" required class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="مثال: تقرير صباحي يومي لتيليجرام" />
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[10.5px] font-bold mb-1">المشغّل</label>
                 <select id="wf-trigger" class="input-field w-full rounded-xl px-2.5 py-2 text-xs">
+                  <option value="cron">مجدول تلقائياً (Cron)</option>
                   <option value="manual">يدوي</option>
-                  <option value="webhook">Webhook</option>
+                  <option value="webhook">Webhook خارجي</option>
                 </select>
               </div>
               <div>
                 <label class="block text-[10.5px] font-bold mb-1">مفتاح Webhook (اختياري)</label>
-                <input id="wf-key" dir="ltr" class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="my-hook" />
+                <input id="wf-key" dir="ltr" class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="daily-check" />
               </div>
             </div>
-            <div>
-              <label class="block text-[10.5px] font-bold mb-1">الخطوة التنفيذية</label>
-              <select id="wf-step-type" class="input-field w-full rounded-xl px-2.5 py-2 text-xs">
-                <option value="broadcast">بث إشعار للتطبيقات</option>
-                <option value="force_reload">إعادة تحميل عن بُعد (Force Reload)</option>
-                <option value="toggle_app">إيقاف/تشغيل تطبيق</option>
-                <option value="webhook">إرسال Webhook خارجي (HTTPS)</option>
-              </select>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-[10.5px] font-bold">الخطوات التنفيذية</label>
+                <button type="button" onclick="addWfDraftStep()" class="text-[10px] font-bold px-2 py-0.5 rounded-lg badge-theme">+ إضافة خطوة</button>
+              </div>
+              <div id="wf-steps-list" class="space-y-2"></div>
             </div>
-            <div>
-              <label class="block text-[10.5px] font-bold mb-1">عنوان الإشعار / رابط Webhook / معرّف التطبيق</label>
-              <input id="wf-step-target" class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="اكتب التفاصيل..." />
-            </div>
-            <div>
-              <label class="block text-[10.5px] font-bold mb-1">نص الرسالة (اختياري)</label>
-              <textarea id="wf-step-body" rows="2" class="input-field w-full rounded-xl px-3 py-2 text-xs" placeholder="نص الإشعار أو الملاحظة..."></textarea>
-            </div>
-            <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">حفظ المسار</button>
+            <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-xs font-bold">حفظ وتفعيل المسار</button>
           </form>
         </div>
       `);
+      renderWfDraftSteps();
     }
 
     async function saveNewWorkflow(e) {
@@ -2125,30 +2162,30 @@
       const name = document.getElementById('wf-name').value.trim();
       const trigger_type = document.getElementById('wf-trigger').value;
       const trigger_key = document.getElementById('wf-key').value.trim();
-      const stepType = document.getElementById('wf-step-type').value;
-      const target = document.getElementById('wf-step-target').value.trim();
-      const body = document.getElementById('wf-step-body').value.trim();
 
-      let step = { type: stepType };
-      if (stepType === 'broadcast') step = { type: 'broadcast', title: target || name, body: body || 'إشعار آلي من منظومة المستقبل', priority: 'normal', targets: 'all' };
-      else if (stepType === 'force_reload') step = { type: 'force_reload', appId: target || 'all' };
-      else if (stepType === 'toggle_app') step = { type: 'toggle_app', appId: target, status: 'paused' };
-      else if (stepType === 'webhook') step = { type: 'webhook', url: target, payload: { name, note: body } };
+      const steps = wfDraftSteps.map(s => {
+        if (s.type === 'broadcast') return { type: 'broadcast', title: s.target || name, body: s.body || 'إشعار آلي من منظومة المستقبل', priority: 'normal', targets: 'all' };
+        if (s.type === 'force_reload') return { type: 'force_reload', appId: s.target || 'all' };
+        if (s.type === 'toggle_app') return { type: 'toggle_app', appId: s.target || 'all', status: s.status || 'paused' };
+        if (s.type === 'webhook') return { type: 'webhook', url: s.target, payload: { name, note: s.body } };
+        if (s.type === 'ai_report') return { type: 'ai_report', body: s.body || ('قدّم تقريراً مختصراً عن حالة المنظومة: ' + name) };
+        return { type: 'telegram', body: s.body || ('⚡ تشغيل مسار الأتمتة: ' + name) };
+      });
 
       const wf = {
         id: 'wf-' + Date.now(),
         name,
         trigger_type,
         trigger_key,
-        steps: [step],
-        steps_json: JSON.stringify([step]),
+        steps,
+        steps_json: JSON.stringify(steps),
         enabled: 1
       };
       state.workflows.unshift(wf);
       await syncWrite('/api/workflows', 'POST', wf);
-      addLog('المالك', `إنشاء مسار أتمتة: ${name}`, wf.id, 'success');
+      addLog('المالك', `إنشاء مسار أتمتة (${steps.length} خطوات): ${name}`, wf.id, 'success');
       saveState(); closeOverlayWithHistory('modal'); render();
-      toast('تم حفظ مسار الأتمتة');
+      toast('تم حفظ مسار الأتمتة وتفعيله ✓');
     }
 
     async function runWorkflowNow(id) {
@@ -2519,7 +2556,7 @@
               </button>
               <div class="min-w-0">
                 <h1 class="text-xs sm:text-sm font-black truncate">غرفة الوكلاء — المكتب 3D</h1>
-                <p class="text-[9.5px] truncate" style="color: var(--text-muted);">اضغط أي شخصية أو اسم لدخول مكتب الوكيل الخاص • v9</p>
+                <p class="text-[9.5px] truncate" style="color: var(--text-muted);">اضغط أي شخصية أو اسم لدخول مكتب الوكيل الخاص • v10</p>
               </div>
             </div>
             <span class="text-[9.5px] font-bold px-2.5 py-1 rounded-full shrink-0" style="background: rgba(16,185,129,0.14); color: #10b981;">● ${team.length} متصل</span>
